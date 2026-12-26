@@ -136,6 +136,9 @@ pub struct Settings {
     seen: HashMap<String, Seen>,
     /// Whether the guide for authors of plugins is here.
     guide: Option<bool>,
+    /// Current state of the in-app updater and its cancellation token.
+    update: about::UpdateState,
+    update_stop: Option<Stop>,
 }
 
 fn key_of(site: u32, s: &str) -> Id {
@@ -151,9 +154,10 @@ impl Settings {
         let mut s = Settings {
             jobs: Jobs::new(Net::new(&cfg.proxy, &post)), port: cfg.api.port.to_string(), cfg, registry, post, inbox, page: Page::General, query: String::new(), open: None, reveal: false, unmasked: None,
             drafts: HashMap::new(), dirty: None, recording: None, conflicts: process::tell_daemon(process::WM_CONFLICTS, 0).unwrap_or(0), pick: None, tests: HashMap::new(), sent: HashMap::new(), sent_next: 0,
-            ocr_languages: None, history: vec![], history_query: String::new(), history_loaded: None, history_end: false, confirm: None, message: String::new(), backups: None, models: None, moved: HashMap::new(), shown: 0, copied: false, loading: HashMap::new(), seen: HashMap::new(), guide: None,
+            ocr_languages: None, history: vec![], history_query: String::new(), history_loaded: None, history_end: false, confirm: None, message: String::new(), backups: None, models: None, moved: HashMap::new(), shown: 0, copied: false, loading: HashMap::new(), seen: HashMap::new(), guide: None, update: about::UpdateState::Idle, update_stop: None,
         };
         s.go(cmd);
+        s.check_update(false);
         s
     }
 
@@ -162,6 +166,10 @@ impl Settings {
             Command::History => {
                 self.page = Page::History;
                 self.history_loaded = None;
+            }
+            Command::About => {
+                self.page = Page::About;
+                self.check_update(true);
             }
             Command::Configure { service } => {
                 let holds = |l: &[Service]| l.iter().any(|s| s.id == *service);
@@ -436,6 +444,18 @@ impl View for Settings {
                             self.ocr_languages = Some(l);
                             None
                         }
+                        Msg::UpdateChecked(r) => {
+                            self.on_update_checked(r);
+                            None
+                        }
+                        Msg::UpdateProgress(got, total) => {
+                            self.on_update_progress(got, total);
+                            None
+                        }
+                        Msg::UpdateReady(r) => {
+                            self.on_update_ready(r, m);
+                            None
+                        }
                         Msg::Selection(_) | Msg::Partial(..) => None,
                     };
                     if let Some((id, r)) = done {
@@ -499,6 +519,9 @@ impl Drop for Settings {
         // A download goes on another time, and nobody reads the result of a test any more. What
         // writes files is left to finish.
         self.loading.values().for_each(|l| l.1.set());
+        if let Some(s) = &self.update_stop {
+            s.set();
+        }
         self.jobs.net.cancel_all();
     }
 }

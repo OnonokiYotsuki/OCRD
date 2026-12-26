@@ -35,6 +35,7 @@ pub struct Config {
     pub api: Api,
     pub proxy: Proxy,
     pub webdav: WebDav,
+    pub update: Update,
     pub ocr_language: String,
     pub services: Vec<Service>,
     pub recognizers: Vec<Service>,
@@ -106,6 +107,23 @@ pub struct WebDav {
     pub password: String,
 }
 
+/// Software update preferences.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Update {
+    /// "manual" or "auto".
+    pub check: String,
+    /// Version the user asked to skip.
+    pub skip: String,
+    /// Last automatic check, in milliseconds since the epoch.
+    pub checked_at: i64,
+}
+impl Default for Update {
+    fn default() -> Self {
+        Update { check: "manual".into(), skip: String::new(), checked_at: 0 }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Service {
@@ -148,6 +166,7 @@ impl Default for Config {
             api: Api::default(),
             proxy: Proxy::default(),
             webdav: WebDav::default(),
+            update: Update::default(),
             ocr_language: "auto".into(),
             services: vec![Service::new("youdao_dict", true), Service::new("microsoft", true), Service::new("google", true), Service::new("yandex", false)],
             recognizers: vec![Service::new("ocr_paddle", true), Service::new("ocr_system", true)],

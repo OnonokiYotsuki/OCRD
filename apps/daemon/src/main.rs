@@ -19,6 +19,7 @@ use windows::core::w;
 
 const WM_TRAY: u32 = WM_APP + 20;
 const WM_SOCKET: u32 = WM_APP + 21;
+const UPDATE_TIMER: usize = 1;
 const COMMANDS: [Command; 4] = [Command::Selection, Command::Input, Command::CaptureTranslate, Command::CaptureText];
 
 struct App {
@@ -33,6 +34,8 @@ struct App {
     taskbar_created: u32,
     /// Clipboard changes until then come from our own simulated copy.
     ignore_clipboard: Instant,
+    /// Clicking the last tray notification opens the About page instead of General settings.
+    balloon_about: bool,
 }
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
@@ -148,9 +151,29 @@ extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
                     None => {}
                 }
             }
-            0x405 => drop(with(|a| a.run(&Command::Settings))), // NIN_BALLOONUSERCLICK
+            0x405 => drop(with(|a| {
+                let cmd = if std::mem::take(&mut a.balloon_about) { Command::About } else { Command::Settings };
+                a.run(&cmd);
+            })), // NIN_BALLOONUSERCLICK
             _ => {}
         },
+        WM_TIMER if wp.0 == UPDATE_TIMER => {
+            unsafe {
+                let _ = KillTimer(Some(h), UPDATE_TIMER);
+            }
+            if let Some(exe) = paths::exe_dir().map(|d| d.join("ocrd-ui.exe")) {
+                use std::os::windows::process::CommandExt;
+                let _ = std::process::Command::new(exe).arg("check-update").creation_flags(0x0800_0000).spawn();
+            }
+        }
+        WM_UPDATE => {
+            if let Some(v) = ocrd_core::update::unpack_version(wp.0) {
+                with(|a| {
+                    a.balloon_about = true;
+                    a.tray.notify(t("Update available"), &t("Version {} is available. Click to open settings.").replace("{}", &v));
+                });
+            }
+        }
         WM_RELOAD => {
             with(|a| {
                 a.cfg = paths::load_config();
@@ -211,7 +234,7 @@ fn main() -> windows::core::Result<()> {
         let first = paths::is_first_run();
         let cfg = paths::load_config();
         i18n::set(&cfg.language, &system_language());
-        let mut app = App { window, cfg, tray: tray::Tray::new(window, WM_TRAY), server: None, conflicts: 0, pace: (0, 0), taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")), ignore_clipboard: Instant::now() };
+        let mut app = App { window, cfg, tray: tray::Tray::new(window, WM_TRAY), server: None, conflicts: 0, pace: (0, 0), taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")), ignore_clipboard: Instant::now(), balloon_about: false };
         app.tray.add();
         app.apply();
         if first {
@@ -219,6 +242,9 @@ fn main() -> windows::core::Result<()> {
             app.tray.notify(t("ocrd is ready"), &format!("{} {}", t("Select text anywhere and press"), app.cfg.hotkeys.selection));
         }
         app.report_conflicts();
+        if app.cfg.update.check == "auto" && ocrd_core::text::now_ms().saturating_sub(app.cfg.update.checked_at) >= ocrd_core::update::CHECK_INTERVAL_MS {
+            let _ = SetTimer(Some(window), UPDATE_TIMER, 12_000, None);
+        }
         if app.cfg.autostart {
             // The program may have moved since.
             set_autostart(true);

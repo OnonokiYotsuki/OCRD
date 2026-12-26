@@ -1,11 +1,26 @@
-//! Version, problem report, and installing plugins and other files.
+//! Version, updates, problem report, and installing plugins and other files.
 use super::*;
+use crate::update;
+use ocrd_core::text::now_ms;
+use ocrd_core::update::{CHECK_INTERVAL_MS, REPO, Release};
 use ocrd_core::{NAME, plugin};
 use ocrd_store::History;
 use ocrd_win::{clipboard::SystemClipboard, secrets};
 use std::path::{Path, PathBuf};
 use windows::Win32::UI::Controls::Dialogs::*;
 use windows::core::PWSTR;
+
+#[derive(Default)]
+pub(super) enum UpdateState {
+    #[default]
+    Idle,
+    Checking { manual: bool },
+    UpToDate,
+    Available(Release),
+    Downloading { got: u64, total: u64 },
+    Installing,
+    Failed(String),
+}
 
 /// The app's icon, drawn at any size.
 fn logo(ui: &Ui, x: f32, y: f32, size: f32) {
@@ -31,7 +46,78 @@ fn logo(ui: &Ui, x: f32, y: f32, size: f32) {
     ui.c.line(at(128.0, 97.0), at(128.0, 159.0), 0xFFFFD23F, 20.0 * k);
 }
 
+fn mb(bytes: u64) -> String {
+    format!("{:.1} MB", bytes as f64 / 1_048_576.0)
+}
+
 impl Settings {
+    pub(super) fn check_update(&mut self, manual: bool) {
+        if matches!(self.update, UpdateState::Checking { .. } | UpdateState::Downloading { .. } | UpdateState::Installing) {
+            return;
+        }
+        if !manual && (self.cfg.update.check != "auto" || now_ms().saturating_sub(self.cfg.update.checked_at) < CHECK_INTERVAL_MS) {
+            return;
+        }
+        let stop = Stop::default();
+        self.update = UpdateState::Checking { manual };
+        self.update_stop = Some(stop.clone());
+        let http = self.jobs.net.get().clone();
+        self.post.task(move || Some(Msg::UpdateChecked(update::check(&http, &stop))));
+    }
+
+    pub(super) fn on_update_checked(&mut self, result: Result<Option<Release>, String>) {
+        let manual = matches!(self.update, UpdateState::Checking { manual: true });
+        self.update_stop = None;
+        match result {
+            Ok(Some(release)) if manual || release.version != self.cfg.update.skip => {
+                self.cfg.update.checked_at = now_ms();
+                self.touch();
+                self.update = UpdateState::Available(release);
+            }
+            Ok(_) => {
+                self.cfg.update.checked_at = now_ms();
+                self.touch();
+                self.update = if manual { UpdateState::UpToDate } else { UpdateState::Idle };
+            }
+            Err(e) => {
+                self.update = if manual && !e.is_empty() && e != "stopped" {
+                    UpdateState::Failed(format!("{} {e}", t("Update check failed:")))
+                } else {
+                    UpdateState::Idle
+                };
+            }
+        }
+    }
+
+    pub(super) fn on_update_progress(&mut self, got: u64, total: u64) {
+        if let UpdateState::Downloading { got: g, total: t, .. } = &mut self.update {
+            *g = got;
+            if total > 0 {
+                *t = total;
+            }
+        }
+    }
+
+    pub(super) fn on_update_ready(&mut self, result: Result<PathBuf, String>, m: &mut Memory) {
+        self.update_stop = None;
+        match result {
+            Ok(stage) => {
+                self.update = UpdateState::Installing;
+                self.save();
+                match update::apply_and_restart(&stage) {
+                    Ok(()) => m.ops.push(Op::Close),
+                    Err(e) => self.update = UpdateState::Failed(format!("{} {e}", t("Update failed:"))),
+                }
+            }
+            Err(e) if e.is_empty() || e == "stopped" => {
+                self.update = UpdateState::Idle;
+            }
+            Err(e) => {
+                self.update = UpdateState::Failed(format!("{} {e}", t("Update failed:")));
+            }
+        }
+    }
+
     pub(super) fn about(&mut self, ui: &mut Ui, f: &mut Flow) {
         if self.query.is_empty() {
             f.group(ui, "");
@@ -41,12 +127,18 @@ impl Settings {
             ui.label(NAME, x, r.y + 20.0, 300.0, Font::new(20.0).bold(), ui.t.text);
             ui.label(&format!("{} {}", t("Version"), env!("CARGO_PKG_VERSION")), x, r.y + 49.0, 300.0, SMALL, ui.t.soft);
             ui.label(t("A native remake of Pot by pot-app, under the same GPL-3.0 licence"), x, r.y + 70.0, r.right() - x - 16.0, SMALL, ui.t.soft);
-            let label = t("Original project");
-            let w = ui.button_width(label);
-            if ui.link(id(341, 0), rect(r.right() - w - 12.0, r.y + 18.0, w, 32.0), label) {
+            let orig = t("Original project");
+            let orig_w = ui.button_width(orig);
+            if ui.link(id(341, 0), rect(r.right() - orig_w - 12.0, r.y + 18.0, orig_w, 32.0), orig) {
                 open_link("https://github.com/pot-app/pot-desktop");
             }
+            let repo = t("Repository");
+            let repo_w = ui.button_width(repo);
+            if ui.link(id(341, 4), rect(r.right() - orig_w - repo_w - 20.0, r.y + 18.0, repo_w, 32.0), repo) {
+                open_link(REPO);
+            }
         }
+        self.updates(ui, f);
         f.group(ui, t("Data"));
         self.switch(ui, f, 5, t("Keep a history"), t("Stored only on this computer"), |c| &mut c.history);
         if self.action(ui, f, id(341, 1), t("Move from the original Pot"), t("Takes over its services, keys, shortcuts and history"), t("Import")) {
@@ -62,6 +154,96 @@ impl Settings {
         }
         self.backup(ui, f);
         self.plugins(ui, f);
+    }
+
+    fn updates(&mut self, ui: &mut Ui, f: &mut Flow) {
+        f.group(ui, t("Updates"));
+        self.choice(
+            ui,
+            f,
+            20,
+            t("Check for updates"),
+            t("When set to automatic, checks at most once a day"),
+            &[("manual", t("Manual only")), ("auto", t("Automatically"))],
+            |c| &mut c.update.check,
+        );
+        match &self.update {
+            UpdateState::Idle => {
+                if self.action(ui, f, id(346, 0), t("Software update"), REPO, t("Check now")) {
+                    self.check_update(true);
+                }
+            }
+            UpdateState::UpToDate => {
+                if self.action(ui, f, id(346, 0), t("Software update"), t("You are on the latest version."), t("Check now")) {
+                    self.check_update(true);
+                }
+            }
+            UpdateState::Failed(msg) => {
+                let msg = msg.clone();
+                if self.action(ui, f, id(346, 0), t("Software update"), &msg, t("Check now")) {
+                    self.check_update(true);
+                }
+            }
+            UpdateState::Checking { .. } => {
+                if self.action(ui, f, id(346, 1), t("Software update"), t("Checking for updates…"), t("Stop")) {
+                    if let Some(s) = self.update_stop.take() {
+                        s.set();
+                    }
+                    self.update = UpdateState::Idle;
+                }
+            }
+            UpdateState::Available(release) => {
+                let release = release.clone();
+                let desc = t("Version {} is available").replace("{}", &release.version);
+                let (upd, page, skip) = (t("Update now"), t("Release page"), t("Skip"));
+                let (uw, pw, sw) = (ui.button_width(upd), ui.button_width(page), ui.button_width(skip));
+                if let Some(r) = self.row(ui, f, t("Software update"), &desc, uw + pw + sw + 24.0) {
+                    let b_upd = right(r, uw, 32.0);
+                    let b_page = rect(b_upd.x - pw - 8.0, b_upd.y, pw, 32.0);
+                    let b_skip = rect(b_page.x - sw - 8.0, b_upd.y, sw, 32.0);
+                    if ui.button(id(346, 2), b_upd, upd, true) {
+                        let total = release.size;
+                        let stop = update::download(release, &self.jobs.net, &self.post);
+                        self.update_stop = Some(stop);
+                        self.update = UpdateState::Downloading { got: 0, total };
+                    } else if ui.button(id(346, 3), b_page, page, false) {
+                        open_link(&release.url);
+                    } else if ui.button(id(346, 4), b_skip, skip, false) {
+                        self.cfg.update.skip = release.version;
+                        self.touch();
+                        self.update = UpdateState::Idle;
+                    }
+                }
+            }
+            UpdateState::Downloading { got, total, .. } => {
+                let (got, total) = (*got, *total);
+                let desc = if total > 0 {
+                    t("Downloading… {} / {}").replacen("{}", &mb(got), 1).replacen("{}", &mb(total), 1)
+                } else {
+                    t("Downloading… {}").replace("{}", &mb(got))
+                };
+                let stop_label = t("Stop");
+                let sw = ui.button_width(stop_label);
+                if let Some(r) = self.row(ui, f, t("Software update"), &desc, sw + 120.0) {
+                    let b = right(r, sw, 32.0);
+                    if total > 0 {
+                        let bar = rect(b.x - 112.0, r.y + (r.h - 6.0) / 2.0, 96.0, 6.0);
+                        let frac = ui.ease(id(346, 5), 0, (got as f32 / total as f32).clamp(0.0, 1.0), 160.0);
+                        ui.c.fill(bar, 3.0, ui.t.hover);
+                        ui.c.fill(rect(bar.x, bar.y, bar.w * frac, bar.h), 3.0, ui.t.accent);
+                    }
+                    if ui.button(id(346, 1), b, stop_label, false) {
+                        if let Some(s) = self.update_stop.take() {
+                            s.set();
+                        }
+                        self.update = UpdateState::Idle;
+                    }
+                }
+            }
+            UpdateState::Installing => {
+                let _ = self.row(ui, f, t("Software update"), t("Installing update…"), 0.0);
+            }
+        }
     }
 
     fn report(&self, ui: &Ui) -> String {

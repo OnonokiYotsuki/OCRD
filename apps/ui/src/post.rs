@@ -30,6 +30,12 @@ pub enum Msg {
     Fetched(String, Result<(), String>),
     /// A program chosen for an option: service, option, path.
     Chosen(String, String, String),
+    /// Result of checking GitHub Releases for a newer version.
+    UpdateChecked(Result<Option<ocrd_core::update::Release>, String>),
+    /// Downloaded and total bytes of an update package.
+    UpdateProgress(u64, u64),
+    /// Path to an unpacked update ready to be applied, or an error.
+    UpdateReady(Result<std::path::PathBuf, String>),
 }
 
 /// Clonable sender. Many messages in a row wake the window only once.

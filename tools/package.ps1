@@ -24,7 +24,7 @@ try {
     Copy-Item 'providers' $stage -Recurse -Force
     # The picture in the read-me.
     New-Item -ItemType Directory -Force "$stage\assets" | Out-Null
-    Copy-Item 'assets\ocrd.png' "$stage\assets" -Force
+    Copy-Item 'assets\ocrd.png', 'assets\ocrd.svg' "$stage\assets" -Force
     $zip = "$stage.zip"
     # Compress-Archive writes backslashes, which not every program can unpack.
     & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C (Split-Path $stage) $name

@@ -23,6 +23,8 @@ pub const WM_SHOW: u32 = WM_APP + 4;
 /// A popup that closes leaves two numbers about its speed and memory here for the problem
 /// report; `WPARAM` 0 asks for the first (`LPARAM` 0) or second one (1).
 pub const WM_PACE: u32 = WM_APP + 5;
+/// A background check found a newer release; `WPARAM` carries the packed version.
+pub const WM_UPDATE: u32 = WM_APP + 6;
 
 pub fn daemon_class() -> String {
     format!("OcrdDaemon-{}", paths::instance())
@@ -70,6 +72,17 @@ pub fn replace_daemon(h: HWND) -> bool {
         return false;
     }
     close([daemon_class(), settings_class(), popup_class(), ready_class()])
+}
+
+/// Closes the resident daemon and any open popups so an in-app update can replace the binaries.
+pub fn close_for_update() {
+    for c in [daemon_class(), popup_class(), ready_class()] {
+        if let Some(w) = find(&c) {
+            unsafe {
+                let _ = PostMessageW(Some(w), WM_CLOSE, WPARAM(0), LPARAM(0));
+            }
+        }
+    }
 }
 
 /// Closes everything that belongs to one version. Its windows save what was changed before they go.

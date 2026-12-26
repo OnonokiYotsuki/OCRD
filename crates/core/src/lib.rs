@@ -24,3 +24,4 @@ pub mod provider;
 pub mod registry;
 pub mod session;
 pub mod text;
+pub mod update;

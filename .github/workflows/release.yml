@@ -1,0 +1,59 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Package release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File tools\package.ps1
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $ver = $tag.TrimStart('v')
+          $zip = "dist\ocrd-$ver-x64.zip"
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          $lines = @(
+            "**ocrd $tag**",
+            "",
+            "### 更新内容",
+            "- 在“设置 → 关于”中关联 GitHub 项目仓库链接",
+            "- 新增更新检查选项（仅手动 / 自动检查）与新版本通知",
+            "- 新增软件内原地更新（支持下载进度、取消、SHA-256 校验、打开发布页或跳过版本）",
+            "",
+            "### 校验和（SHA-256）",
+            '```text',
+            "$hash  ocrd-$ver-x64.zip",
+            '```'
+          )
+          $notes = $lines -join "`n"
+          gh release create $tag $zip --title "ocrd $tag" --notes $notes

@@ -10,6 +10,8 @@ pub enum Command {
     CaptureTranslate,
     CaptureText,
     Settings,
+    /// Settings, opened at the About page.
+    About,
     /// Settings, opened at one service.
     Configure { service: String },
     History,
@@ -24,6 +26,6 @@ impl Command {
     }
     /// Settings live in their own window; everything else shares the popup.
     pub fn is_settings(&self) -> bool {
-        matches!(self, Command::Settings | Command::Configure { .. } | Command::History)
+        matches!(self, Command::Settings | Command::About | Command::Configure { .. } | Command::History)
     }
 }

@@ -28,7 +28,7 @@
 
 ## 使用
 
-从 [Releases](https://github.com/ZBound/OCRD/releases) 下载并解压，运行 `ocrd.exe` 即可使用。升级时直接运行新版本会自动接管并保留配置；支持在 `设置 → 关于` 中一键迁移原版 Pot 的配置与历史。
+从 [Releases](https://github.com/ZBound/OCRD/releases) 下载并解压，运行 `ocrd.exe` 即可使用。可在 `设置 → 关于` 中检查并在软件内更新（支持切换手动/自动检查），也支持一键迁移原版 Pot 的配置与历史。
 
 | 操作 | 默认快捷键 |
 | --- | :---: |

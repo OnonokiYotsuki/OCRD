@@ -20,6 +20,7 @@ mod settings;
 mod text;
 mod theme;
 mod ui;
+mod update;
 mod win;
 
 use ocrd_core::protocol::Command;
@@ -68,6 +69,7 @@ fn command() -> Option<Command> {
         "capture-translate" => Command::CaptureTranslate,
         "capture-text" => Command::CaptureText,
         "history" => Command::History,
+        "about" => Command::About,
         _ => Command::Settings,
     })
 }
@@ -88,6 +90,10 @@ fn show(cmd: Command) {
 fn main() {
     if std::env::args().nth(1).is_some_and(|a| a == "plugin") {
         std::process::exit(plugins::try_out(std::env::args().skip(2)));
+    }
+    if std::env::args().nth(1).is_some_and(|a| a == "check-update") {
+        update::check_background();
+        return;
     }
     let Some(mut cmd) = command() else { return };
     if std::env::args().nth(1).is_none_or(|a| a != "--stdin") && ocrd_win::process::hand_over(&cmd) {
