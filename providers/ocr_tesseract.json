@@ -1,0 +1,17 @@
+{
+  "id": "ocr_tesseract", "kind": "recognize", "name": "Tesseract", "glyph": "T", "color": "4D7C0F", "site": "https://github.com/UB-Mannheim/tesseract/wiki",
+  "needs": {"en": "Needs Tesseract", "zh": "需要 Tesseract"},
+  "note": {"en": "Reads more than 100 languages. Choose the languages you need while installing it; join their names with a plus sign here.", "zh": "支持一百多种语言。安装时要勾选需要的语言包，这里填写语言代码，多个用加号连接。"},
+  "fields": [
+    {"key": "program", "name": {"en": "Program", "zh": "程序"}, "file": true, "optional": true},
+    {"key": "lang", "name": {"en": "Languages", "zh": "语言"}, "default": "chi_sim+eng"},
+    {"key": "args", "name": {"en": "Options", "zh": "附加参数"}, "optional": true, "hint": "--psm 6"}
+  ],
+  "languages": {"auto": "", "zh_cn": "chi_sim", "zh_tw": "chi_tra", "yue": "chi_tra", "en": "eng", "ja": "jpn", "ko": "kor", "fr": "fra", "es": "spa", "de": "deu", "ru": "rus", "it": "ita", "pt_pt": "por", "pt_br": "por", "tr": "tur", "vi": "vie", "id": "ind", "th": "tha", "ms": "msa", "ar": "ara", "fa": "fas", "he": "heb", "hi": "hin", "uk": "ukr", "pl": "pol", "nl": "nld", "sv": "swe", "nb_no": "nor", "nn_no": "nor", "km": "khm", "mn_cy": "mon"},
+  "command": {
+    "program": "${config.program}",
+    "find": ["tesseract.exe", "%ProgramFiles%\\Tesseract-OCR\\tesseract.exe", "%LOCALAPPDATA%\\Programs\\Tesseract-OCR\\tesseract.exe", "%LOCALAPPDATA%\\Tesseract-OCR\\tesseract.exe", "%ProgramFiles(x86)%\\Tesseract-OCR\\tesseract.exe"],
+    "args": "stdin stdout -l ${from ? from : config.lang} ${config.args}", "stdin": "${unbase64(image)}", "timeout": 60
+  },
+  "response": {"plain": true, "tighten": true, "allow_empty": true, "replace": ["\f", ""]}
+}

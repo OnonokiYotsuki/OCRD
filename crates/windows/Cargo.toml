@@ -1,0 +1,18 @@
+[package]
+name = "windows"
+version = "0.101.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "The part of Microsoft's windows crate that this program uses; see tools/slice_windows.py"
+
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+windows-core = "0.101"
+windows-collections = "0.101"
+windows-future = "0.101"
+
+[lints]
+workspace = true

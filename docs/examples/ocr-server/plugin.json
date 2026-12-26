@@ -1,0 +1,15 @@
+{
+  "id": "example-ocr-server",
+  "kind": "recognize",
+  "name": {"zh": "局域网识别服务", "en": "OCR server at home"},
+  "glyph": "局",
+  "color": "B45309",
+  "local": true,
+  "unreachable": {"zh": "识别服务没有响应，请确认它在运行。", "en": "The server does not answer. Is it running?"},
+  "fields": [{"key": "url", "name": {"zh": "地址", "en": "Address"}, "default": "http://127.0.0.1:9000/ocr"}],
+  "request": {
+    "url": "${trim(config.url)}",
+    "multipart": {"file": {"filename": "image.png", "data": "${unbase64(image)}"}}
+  },
+  "response": {"boxes": {"rows": "lines.*", "box": "box", "text": "text"}, "error": "error"}
+}

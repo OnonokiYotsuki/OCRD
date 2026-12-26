@@ -1,0 +1,1 @@
+{"id": "ocr_system", "kind": "recognize", "name": {"en": "Windows OCR (offline)", "zh": "系统识别（离线）"}, "glyph": "文", "color": "0078D4", "engine": "system"}

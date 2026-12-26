@@ -1,0 +1,6 @@
+{
+  "id": "youdao_dict", "name": {"en": "Youdao Dictionary", "zh": "有道词典"}, "glyph": "典", "color": "C8102E", "site": "https://dict.youdao.com", "words_only": true,
+  "languages": {"auto": "auto", "en": "en", "zh_cn": "zh", "zh_tw": "zh"},
+  "request": {"url": "https://dict.youdao.com/jsonapi", "query": {"q": "${trim(text)}", "jsonversion": "2", "client": "mobile", "dicts": "{\"count\":99,\"dicts\":[[\"ec\",\"ce\"]]}"}},
+  "response": {"text": "none", "not_found": true, "dict": {"phonetic": {"UK": "ec.word.*.ukphone", "US": "ec.word.*.usphone", "": "ce.word.*.phone"}, "lines": "ec.word.*.trs.*.tr.*.l.i.*", "groups": "ce.word.*.trs.*.tr.*.l", "terms": "i.*.#text", "sep": " ", "note": "#tran"}}
+}

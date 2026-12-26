@@ -1,0 +1,17 @@
+{
+  "id": "ocr_tencent_img", "kind": "recognize", "name": {"en": "Tencent picture translation", "zh": "腾讯图片翻译"}, "glyph": "腾", "color": "0052D9", "site": "https://cloud.tencent.com/product/ocr",
+  "fields": [{"key": "secret_id", "name": "SecretId"}, {"key": "secret_key", "name": "SecretKey", "secret": true}],
+  "languages": {},
+  "vars": {"ts": "${now()}", "date": "${utc(ts, 'Y-M-D')}", "scope": "${date}/tmt/tc3_request"},
+  "request": {
+    "url": "https://tmt.tencentcloudapi.com/", "json": {"SessionUuid": "${uuid()}", "Scene": "doc", "Data": "${image}", "Source": "auto", "Target": "zh", "ProjectId": 0},
+    "headers": {"Content-Type": "application/json", "X-TC-Action": "ImageTranslate", "X-TC-Timestamp": "${ts}", "X-TC-Version": "2018-03-21", "X-TC-Region": "ap-beijing",
+      "Authorization": "TC3-HMAC-SHA256 Credential=${config.secret_id}/${scope}, SignedHeaders=content-type;host, Signature=${signature}"}
+  },
+  "sign": {
+    "canonical": "POST\n/\n\ncontent-type:application/json\nhost:tmt.tencentcloudapi.com\n\ncontent-type;host\n${hex(sha256(body))}",
+    "key": "${hmac_sha256(hmac_sha256(hmac_sha256('TC3' + config.secret_key, date), 'tmt'), 'tc3_request')}",
+    "signature": "${hex(hmac_sha256(key, 'TC3-HMAC-SHA256\n' + ts + '\n' + scope + '\n' + hex(sha256(canonical))))}"
+  },
+  "response": {"text": "Response.ImageRecord.Value.*.SourceText", "join": "\n", "error": "Response.Error.Message"}
+}

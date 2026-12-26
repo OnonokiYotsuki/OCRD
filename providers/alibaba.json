@@ -1,0 +1,11 @@
+{
+  "id": "alibaba", "name": {"en": "Alibaba Cloud", "zh": "阿里翻译"}, "glyph": "阿", "color": "FF6A00", "site": "https://www.aliyun.com/product/ai/alimt",
+  "fields": [{"key": "accesskey_id", "name": "AccessKey ID"}, {"key": "accesskey_secret", "name": "AccessKey Secret", "secret": true}],
+  "languages": {"base": "@iso", "zh_tw": "zh-tw", "yue": "yue", "mn_cy": null, "mn_mo": "mn", "nb_no": "no", "nn_no": "no"},
+  "vars": {
+    "params": "AccessKeyId=${url(config.accesskey_id)}&Action=TranslateGeneral&Format=JSON&FormatType=text&Scene=general&SignatureMethod=HMAC-SHA1&SignatureNonce=${uuid()}&SignatureVersion=1.0&SourceLanguage=${from}&SourceText=${url(text)}&TargetLanguage=${to}&Timestamp=${url(utc(now(), 'Y-M-DTH:N:SZ'))}&Version=2018-10-12",
+    "signature": "${base64(hmac_sha1(config.accesskey_secret + '&', 'GET&%2F&' + url(params)))}"
+  },
+  "request": {"url": "https://mt.cn-hangzhou.aliyuncs.com/api/translate/web/general?${params}&Signature=${url(signature)}"},
+  "response": {"text": "Data.Translated", "error": "Message"}
+}

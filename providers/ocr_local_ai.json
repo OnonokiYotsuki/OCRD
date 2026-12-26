@@ -1,0 +1,21 @@
+{
+  "id": "ocr_local_ai", "kind": "recognize", "local": true, "name": {"en": "Local vision model (Ollama, LM Studio)", "zh": "本地视觉模型（Ollama、LM Studio）"}, "glyph": "AI", "color": "475569", "site": "https://ollama.com/library/glm-ocr",
+  "needs": {"en": "Needs Ollama or LM Studio", "zh": "需要 Ollama 或 LM Studio"},
+  "note": {"en": "Best for handwriting, formulas, tables and photos, but needs a good graphics card. For Ollama, first run: ollama pull glm-ocr. DeepSeek-OCR, PaddleOCR-VL, Qwen-VL and other vision models work as well; LM Studio listens at http://localhost:1234/v1.", "zh": "手写、公式、表格和照片效果最好，但需要较好的显卡。用 Ollama 时先运行 ollama pull glm-ocr。DeepSeek-OCR、PaddleOCR-VL、Qwen-VL 等能看图的模型也可以；LM Studio 的地址是 http://localhost:1234/v1。"},
+  "unreachable": {"en": "Nothing answers at this address. Is Ollama or LM Studio running?", "zh": "这个地址没有响应，请先启动 Ollama 或 LM Studio。"},
+  "fields": [
+    {"key": "url", "name": {"en": "Address", "zh": "地址"}, "default": "http://localhost:11434/v1"},
+    {"key": "model", "name": {"en": "Model", "zh": "模型"}, "default": "glm-ocr"},
+    {"key": "prompt", "name": {"en": "Prompt", "zh": "提示词"}, "multiline": true, "optional": true}
+  ],
+  "vars": {
+    "base": "${rstrip(trim(config.url), '/')}",
+    "ask": "${trim(config.prompt) ? config.prompt : has(lower(config.model), 'glm-ocr') ? 'Text Recognition:' : has(lower(config.model), 'deepseek-ocr') ? 'Free OCR.' : has(lower(config.model), 'paddleocr') ? 'OCR:' : 'Transcribe all text in this image exactly as written, in natural reading order. Output only the transcription.'}"
+  },
+  "request": {
+    "url": "${base}/chat/completions", "timeout": 180,
+    "json": {"model": "${config.model}", "stream": true, "temperature": 0, "messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/png;base64,${image}"}}, {"type": "text", "text": "${ask}"}]}]}
+  },
+  "response": {"stream": "sse", "delta": "choices.0.delta.content", "text": "choices.0.message.content", "error": "error.message"},
+  "models": {"vars": {"base": "${rstrip(trim(config.url), '/')}"}, "request": {"url": "${base}/models", "timeout": 10}, "response": {"rows": "data.*", "text": "id"}}
+}

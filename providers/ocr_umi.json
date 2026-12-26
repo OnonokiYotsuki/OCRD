@@ -1,0 +1,12 @@
+{
+  "id": "ocr_umi", "kind": "recognize", "local": true, "sees_lines": true, "name": "Umi-OCR", "glyph": "U", "color": "C2410C", "site": "https://github.com/hiroi-sora/Umi-OCR",
+  "needs": {"en": "Needs Umi-OCR", "zh": "需要 Umi-OCR"},
+  "note": {"en": "Uses the engine and the languages chosen in Umi-OCR, which has to be running with its HTTP service switched on (it is by default).", "zh": "使用 Umi-OCR 里选好的引擎和语言。需要 Umi-OCR 正在运行，并开着 HTTP 服务（默认开启）。"},
+  "unreachable": {"en": "Umi-OCR does not answer. Start it and switch on the HTTP service in its global settings.", "zh": "没有连上 Umi-OCR。请先启动它，并在它的全局设置里开启 HTTP 服务。"},
+  "fields": [{"key": "url", "name": {"en": "Address", "zh": "地址"}, "default": "http://127.0.0.1:1224"}],
+  "request": {
+    "url": "${rstrip(trim(config.url), '/')}/api/ocr", "timeout": 120,
+    "json": {"base64": "${image}", "options": {"data.format": "text", "tbpu.parser": "${paragraphs ? 'multi_para' : 'multi_line'}"}}
+  },
+  "response": {"text": "data", "ok": ["code", "100"], "empty": ["code", "101"], "error": "data"}
+}

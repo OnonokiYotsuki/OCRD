@@ -1,0 +1,7 @@
+{
+  "id": "deeplx", "name": "DeepLX", "glyph": "DX", "color": "1B4D7A", "site": "https://github.com/OwO-Network/DeepLX",
+  "fields": [{"key": "customUrl", "name": {"en": "API address", "zh": "接口地址"}, "hint": "http://127.0.0.1:1188/translate"}],
+  "languages": {"auto": "auto", "zh_cn": "ZH", "zh_tw": "ZH", "en": "EN", "ja": "JA", "ko": "KO", "fr": "FR", "es": "ES", "ru": "RU", "de": "DE", "it": "IT", "tr": "TR", "pt_pt": "PT-PT", "pt_br": "PT-BR", "id": "ID", "uk": "UK", "pl": "PL", "nl": "NL", "sv": "SV"},
+  "request": {"url": "${trim(config.customUrl)}", "json": {"source_lang": "${from}", "target_lang": "${to}", "text": "${text}"}},
+  "response": {"text": "data", "error": "message"}
+}

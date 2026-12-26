@@ -1,0 +1,12 @@
+{
+  "id": "deepl", "name": "DeepL", "glyph": "D", "color": "0F2B46", "site": "https://www.deepl.com/pro-api",
+  "fields": [{"key": "authKey", "name": "API Key", "secret": true, "hint": "xxxxxxxx-xxxx:fx"}],
+  "languages": {"auto": "", "zh_cn": "ZH-HANS", "zh_tw": "ZH-HANT", "en": "EN", "ja": "JA", "ko": "KO", "fr": "FR", "es": "ES", "ru": "RU", "de": "DE", "it": "IT", "tr": "TR", "pt_pt": "PT-PT", "pt_br": "PT-BR", "vi": "VI", "id": "ID", "th": "TH", "ar": "AR", "he": "HE", "uk": "UK", "pl": "PL", "nl": "NL", "sv": "SV", "nb_no": "NB"},
+  "vars": {"key": "${trim(config.authKey)}"},
+  "request": {
+    "url": "https://${ends(key, ':fx') ? 'api-free.deepl.com' : ends(key, ':dp') ? 'api.deepl-pro.com' : 'api.deepl.com'}/v2/translate",
+    "headers": {"Authorization": "DeepL-Auth-Key ${key}"},
+    "json": {"text": ["${text}"], "target_lang": "${to}", "?source_lang": "${part(from, '-', 0)}"}
+  },
+  "response": {"text": "translations.*.text", "join": "\n", "error": "message"}
+}

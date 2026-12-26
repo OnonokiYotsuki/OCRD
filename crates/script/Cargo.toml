@@ -1,0 +1,14 @@
+[package]
+name = "ocrd-script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ocrd-core.workspace = true
+ocrd-store.workspace = true
+serde_json.workspace = true
+rquickjs = { version = "0.15", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

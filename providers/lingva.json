@@ -1,0 +1,7 @@
+{
+  "id": "lingva", "name": "Lingva", "glyph": "L", "color": "3E8E7E", "site": "https://github.com/thedaviddelta/lingva-translate",
+  "fields": [{"key": "requestPath", "name": {"en": "Instance", "zh": "实例地址"}, "default": "https://lingva.ml"}],
+  "languages": {"base": "@iso", "zh_tw": "zh_HANT", "nb_no": "no", "nn_no": "no"},
+  "request": {"url": "${rstrip(trim(config.requestPath), '/')}/api/v1/${from}/${to}/${url(replace(text, '/', '@@'))}"},
+  "response": {"text": "translation", "replace": ["@@", "/"], "error": "error"}
+}

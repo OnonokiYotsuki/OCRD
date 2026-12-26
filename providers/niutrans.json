@@ -1,0 +1,7 @@
+{
+  "id": "niutrans", "name": {"en": "Niutrans", "zh": "小牛翻译"}, "glyph": "牛", "color": "0EA5E9", "site": "https://niutrans.com",
+  "fields": [{"key": "apikey", "name": "API Key", "secret": true}],
+  "languages": {"base": "@iso", "zh_tw": "cht", "yue": "yue", "mn_mo": "mo", "nb_no": "nb", "nn_no": "nn"},
+  "request": {"url": "https://api.niutrans.com/NiuTransServer/translation", "json": {"from": "${from}", "to": "${to}", "apikey": "${trim(config.apikey)}", "src_text": "${text}"}},
+  "response": {"text": "tgt_text", "error": "error_msg"}
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ocr_tencent", "kind": "recognize", "name": {"en": "Tencent OCR", "zh": "腾讯文字识别"}, "glyph": "腾", "color": "0052D9", "site": "https://cloud.tencent.com/product/ocr",
+  "fields": [{"key": "secret_id", "name": "SecretId"}, {"key": "secret_key", "name": "SecretKey", "secret": true}],
+  "languages": {"auto": "auto", "zh_cn": "zh", "zh_tw": "zh_rare", "yue": "zh_rare", "en": "auto", "ja": "jap", "ko": "kor", "fr": "fre", "es": "spa", "ru": "rus", "de": "ger", "it": "ita", "pt_pt": "por", "pt_br": "por", "vi": "vie", "th": "tha", "ms": "may", "ar": "ara", "hi": "hi"},
+  "vars": {"ts": "${now()}", "date": "${utc(ts, 'Y-M-D')}", "scope": "${date}/ocr/tc3_request"},
+  "request": {
+    "url": "https://ocr.tencentcloudapi.com/", "json": {"ImageBase64": "${image}", "LanguageType": "${from}"},
+    "headers": {"Content-Type": "application/json", "X-TC-Action": "GeneralBasicOCR", "X-TC-Timestamp": "${ts}", "X-TC-Version": "2018-11-19", "X-TC-Region": "ap-beijing",
+      "Authorization": "TC3-HMAC-SHA256 Credential=${config.secret_id}/${scope}, SignedHeaders=content-type;host, Signature=${signature}"}
+  },
+  "sign": {
+    "canonical": "POST\n/\n\ncontent-type:application/json\nhost:ocr.tencentcloudapi.com\n\ncontent-type;host\n${hex(sha256(body))}",
+    "key": "${hmac_sha256(hmac_sha256(hmac_sha256('TC3' + config.secret_key, date), 'ocr'), 'tc3_request')}",
+    "signature": "${hex(hmac_sha256(key, 'TC3-HMAC-SHA256\n' + ts + '\n' + scope + '\n' + hex(sha256(canonical))))}"
+  },
+  "response": {"text": "Response.TextDetections.*.DetectedText", "join": "\n", "error": "Response.Error.Message"}
+}

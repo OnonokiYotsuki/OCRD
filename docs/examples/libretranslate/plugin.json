@@ -1,0 +1,20 @@
+{
+  "id": "example-libretranslate",
+  "name": "LibreTranslate",
+  "glyph": "L",
+  "color": "1D6FB8",
+  "site": "https://libretranslate.com",
+  "note": {"zh": "开源翻译服务，可以自己搭建。", "en": "Open source translation that you can host yourself."},
+  "unreachable": {"zh": "没有连上 LibreTranslate，请检查地址，或先把它启动。", "en": "LibreTranslate does not answer. Is it running?"},
+  "fields": [
+    {"key": "url", "name": {"zh": "地址", "en": "Address"}, "default": "http://localhost:5000"},
+    {"key": "api_key", "name": {"zh": "密钥", "en": "Key"}, "secret": true, "optional": true}
+  ],
+  "languages": {"base": "@iso", "zh_cn": "zh-Hans", "zh_tw": "zh-Hant"},
+  "request": {
+    "url": "${rstrip(trim(config.url), '/')}/translate",
+    "timeout": 20,
+    "json": {"q": "${text}", "source": "${from}", "target": "${to}", "format": "text", "?api_key": "${config.api_key}"}
+  },
+  "response": {"text": "translatedText", "error": "error"}
+}

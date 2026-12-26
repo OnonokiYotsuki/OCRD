@@ -1,0 +1,18 @@
+{
+  "id": "ocr_volcengine_multi", "kind": "recognize", "name": {"en": "Volcengine OCR (multilingual)", "zh": "火山多语种识别"}, "glyph": "火", "color": "1664FF", "site": "https://www.volcengine.com",
+  "fields": [{"key": "appid", "name": "AccessKey ID"}, {"key": "secret", "name": "AccessKey Secret", "secret": true}],
+  "languages": {},
+  "vars": {"date": "${utc(now(), 'YMDTHNSZ')}", "scope": "${substr(date, 0, 8)}/cn-north-1/cv/request"},
+  "request": {
+    "url": "https://visual.volcengineapi.com/?Action=MultiLanguageOCR&Version=2022-08-31", "form": {"image_base64": "${image}", "approximate_pixel": "0", "mode": "default", "filter_thresh": "80"},
+    "headers": {"Content-Type": "application/x-www-form-urlencoded", "X-Content-Sha256": "${hash}", "X-Date": "${date}",
+      "Authorization": "HMAC-SHA256 Credential=${config.appid}/${scope}, SignedHeaders=content-type;host;x-content-sha256;x-date, Signature=${signature}"}
+  },
+  "sign": {
+    "hash": "${hex(sha256(body))}",
+    "canonical": "POST\n/\nAction=MultiLanguageOCR&Version=2022-08-31\ncontent-type:application/x-www-form-urlencoded\nhost:visual.volcengineapi.com\nx-content-sha256:${hash}\nx-date:${date}\n\ncontent-type;host;x-content-sha256;x-date\n${hash}",
+    "key": "${hmac_sha256(hmac_sha256(hmac_sha256(hmac_sha256(config.secret, substr(date, 0, 8)), 'cn-north-1'), 'cv'), 'request')}",
+    "signature": "${hex(hmac_sha256(key, 'HMAC-SHA256\n' + date + '\n' + scope + '\n' + hex(sha256(canonical))))}"
+  },
+  "response": {"text": "data.ocr_infos.*.text|data.line_texts.*", "join": "\n", "error": ["ResponseMetadata.Error.Message", "message"]}
+}

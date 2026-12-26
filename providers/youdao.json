@@ -1,0 +1,14 @@
+{
+  "id": "youdao", "name": {"en": "Youdao", "zh": "有道翻译"}, "glyph": "有", "color": "E1251B", "site": "https://ai.youdao.com",
+  "fields": [{"key": "appkey", "name": {"en": "App key", "zh": "应用 ID"}}, {"key": "key", "name": {"en": "Secret key", "zh": "应用密钥"}, "secret": true}],
+  "languages": {"auto": "auto", "zh_cn": "zh-CHS", "zh_tw": "zh-CHT", "yue": "yue", "en": "en", "ja": "ja", "ko": "ko", "fr": "fr", "es": "es", "ru": "ru", "de": "de", "it": "it", "tr": "tr", "pt_pt": "pt", "pt_br": "pt", "vi": "vi", "id": "id", "th": "th", "ms": "ms", "ar": "ar", "hi": "hi", "mn_mo": "mn", "km": "km", "nb_no": "no", "nn_no": "no", "fa": "fa", "sv": "sv", "pl": "pl", "nl": "nl", "uk": "uk", "he": "he"},
+  "vars": {
+    "q": "${trim(text)}", "salt": "${uuid()}", "ts": "${now()}",
+    "brief": "${gt(len(q), 20) ? substr(q, 0, 10) + len(q) + last(q, 10) : q}"
+  },
+  "request": {
+    "url": "https://openapi.youdao.com/api",
+    "form": {"q": "${q}", "from": "${from}", "to": "${to}", "appKey": "${config.appkey}", "salt": "${salt}", "signType": "v3", "curtime": "${ts}", "sign": "${hex(sha256(config.appkey + brief + salt + ts + config.key))}"}
+  },
+  "response": {"text": "translation.*", "join": "\n", "error": ["msg", "errorCode"], "dict": {"phonetic": {"UK": "basic.uk-phonetic", "US": "basic.us-phonetic"}, "lines": "basic.explains.*"}}
+}

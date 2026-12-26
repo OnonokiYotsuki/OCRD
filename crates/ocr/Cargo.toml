@@ -1,0 +1,14 @@
+[package]
+name = "ocrd-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ocrd-core.workspace = true
+rten = { version = "0.28", default-features = false, features = ["onnx_format"] }
+rten-tensor = "0.28"
+rayon = "1"

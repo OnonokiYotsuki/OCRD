@@ -1,0 +1,23 @@
+{
+  "id": "ocr_openai", "kind": "recognize", "name": {"en": "AI vision (OpenAI compatible)", "zh": "AI 识别（OpenAI 兼容）"}, "glyph": "AI", "color": "10A37F", "site": "https://platform.openai.com",
+  "fields": [
+    {"key": "url", "name": {"en": "API address", "zh": "接口地址"}, "default": "https://api.openai.com/v1"},
+    {"key": "apiKey", "name": "API Key", "secret": true, "unless": "${local(trim(config.url))}"},
+    {"key": "model", "name": {"en": "Model", "zh": "模型"}},
+    {"key": "prompt", "name": {"en": "Prompt", "zh": "提示词"}, "multiline": true, "default": "Transcribe all text in this image exactly as written, in natural reading order. Write formulas as LaTeX. Output only the transcription."}
+  ],
+  "note": {"en": "Any vision model with the OpenAI interface. Good at handwriting, formulas and photos.", "zh": "任何兼容 OpenAI 接口、能看图的模型都行，擅长手写、公式和照片。"},
+  "vendors": true,
+  "vars": {"base": "${rstrip(trim(config.url), '/')}"},
+  "request": {
+    "url": "${ends(base, '/chat/completions') ? base : base + '/chat/completions'}",
+    "headers": {"Authorization": "${trim(config.apiKey) ? 'Bearer ' + trim(config.apiKey) : ''}"},
+    "json": {"model": "${config.model}", "stream": true, "messages": [{"role": "user", "content": [{"type": "text", "text": "${config.prompt}"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,${image}"}}]}]}
+  },
+  "response": {"stream": "sse", "delta": "choices.0.delta.content", "text": "choices.0.message.content", "error": "error.message"},
+  "models": {
+    "vars": {"base": "${rstrip(replace(rstrip(trim(config.url), '/'), '/chat/completions', ''), '/')}"},
+    "request": {"url": "${base}/models", "headers": {"Authorization": "${trim(config.apiKey) ? 'Bearer ' + trim(config.apiKey) : ''}"}, "timeout": 20},
+    "response": {"rows": "data.*", "text": "id"}
+  }
+}

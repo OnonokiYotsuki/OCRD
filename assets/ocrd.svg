@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>ocrd</title>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="#4F63EA"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="80" stroke-linecap="round" d="M232 360V304A72 72 0 0 1 304 232H360M664 232H720A72 72 0 0 1 792 304V360M792 664V720A72 72 0 0 1 720 792H664M360 792H304A72 72 0 0 1 232 720V664"/>
+  <g fill="#FFD23F">
+    <rect x="400" y="344" width="224" height="72" rx="36"/>
+    <rect x="472" y="380" width="80" height="264"/>
+    <rect x="400" y="608" width="224" height="72" rx="36"/>
+  </g>
+</svg>

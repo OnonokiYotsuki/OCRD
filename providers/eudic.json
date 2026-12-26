@@ -1,0 +1,13 @@
+{
+  "id": "eudic", "kind": "collect", "name": {"en": "Eudic", "zh": "欧路词典"}, "glyph": "欧", "color": "1F9D55", "site": "https://my.eudic.net/OpenAPI/Authorization",
+  "fields": [{"key": "name", "name": {"en": "Word list", "zh": "生词本"}, "default": "pot"}, {"key": "token", "name": "Token", "secret": true}],
+  "steps": [
+    {"request": {"url": "https://api.frdic.com/api/open/v1/studylist/category?language=en", "headers": {"Authorization": "${trim(config.token)}"}}, "save": {"list": "data.[name=${config.name}].id"}, "allow_missing": true, "error": "message"},
+    {"if": "${list ? '' : 'create'}", "request": {"url": "https://api.frdic.com/api/open/v1/studylist/category", "headers": {"Authorization": "${trim(config.token)}"}, "json": {"language": "en", "name": "${config.name}"}}, "save": {"list": "data.id"}, "error": "message"}
+  ],
+  "request": {
+    "url": "https://api.frdic.com/api/open/v1/studylist/words", "headers": {"Authorization": "${trim(config.token)}"},
+    "json": {"id": "${list}", "language": "en", "words": ["${text}"]}
+  },
+  "response": {"text": "message", "allow_empty": true, "error": "message"}
+}

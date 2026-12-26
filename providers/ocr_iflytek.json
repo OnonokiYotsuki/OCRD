@@ -1,0 +1,14 @@
+{
+  "id": "ocr_iflytek", "kind": "recognize", "name": {"en": "iFLYTEK OCR", "zh": "讯飞文字识别"}, "glyph": "讯", "color": "1D4ED8", "site": "https://www.xfyun.cn",
+  "fields": [{"key": "appid", "name": "AppID"}, {"key": "apikey", "name": "APIKey", "secret": true}, {"key": "apisecret", "name": "APISecret", "secret": true}],
+  "vars": {
+    "date": "${http_date(now())}",
+    "signature": "${base64(hmac_sha256(config.apisecret, 'host: api.xf-yun.com\ndate: ' + date + '\nPOST /v1/private/sf8e6aca1 HTTP/1.1'))}",
+    "auth": "${base64('api_key=\"' + config.apikey + '\", algorithm=\"hmac-sha256\", headers=\"host date request-line\", signature=\"' + signature + '\"')}"
+  },
+  "request": {
+    "url": "https://api.xf-yun.com/v1/private/sf8e6aca1", "query": {"authorization": "${auth}", "host": "api.xf-yun.com", "date": "${date}"},
+    "json": {"header": {"app_id": "${config.appid}", "status": 3}, "parameter": {"sf8e6aca1": {"category": "ch_en_public_cloud", "result": {"encoding": "utf8", "compress": "raw", "format": "json"}}}, "payload": {"sf8e6aca1_data_1": {"image": "${image}"}}}
+  },
+  "response": {"base64_json": "payload.result.text", "rows": "pages.*.lines.*", "text": "words.*.content", "join": " ", "error": ["header.message", "message"]}
+}

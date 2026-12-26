@@ -1,0 +1,2 @@
+{"id": "ocr_paddle", "kind": "recognize", "name": {"en": "PaddleOCR (offline)", "zh": "PaddleOCR 离线识别"}, "glyph": "文", "color": "4F5BD5", "site": "https://github.com/PaddlePaddle/PaddleOCR", "engine": "paddle",
+  "note": {"en": "Runs on this computer and needs no network. Reads Chinese, English, Japanese and Latin scripts; others are passed on to Windows OCR.", "zh": "在本机运行，不联网。能认中文、英文、日文和拉丁字母的语言，其他文字会交给系统识别。"}}

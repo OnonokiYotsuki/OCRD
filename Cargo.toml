@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/store", "crates/script", "crates/ocr", "crates/win", "crates/windows", "apps/daemon", "apps/ui", "apps/ocr"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+ocrd-core = { path = "crates/core" }
+ocrd-store = { path = "crates/store" }
+ocrd-script = { path = "crates/script" }
+ocrd-win = { path = "crates/win" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+windows = { path = "crates/windows" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_unsafe = "deny"
+
+[workspace.lints.clippy]
+# Whoever writes one of these has to say why it is right.
+missing_safety_doc = "deny"
+not_unsafe_ptr_arg_deref = "deny"
+# Drawing a thing takes a place, a size, a colour and what is to be drawn.
+too_many_arguments = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false

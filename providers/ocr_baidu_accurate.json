@@ -1,0 +1,14 @@
+{
+  "id": "ocr_baidu_accurate", "kind": "recognize", "name": {"en": "Baidu OCR (accurate)", "zh": "百度文字识别（高精度）"}, "glyph": "百", "color": "2932E1", "site": "https://ai.baidu.com/tech/ocr",
+  "fields": [{"key": "client_id", "name": "API Key"}, {"key": "client_secret", "name": "Secret Key", "secret": true}],
+  "languages": {"auto": "CHN_ENG", "zh_cn": "CHN_ENG", "zh_tw": "CHN_ENG", "yue": "CHN_ENG", "en": "ENG", "ja": "JAP", "ko": "KOR", "fr": "FRE", "es": "SPA", "ru": "RUS", "de": "GER", "it": "ITA", "pt_pt": "POR", "pt_br": "POR"},
+  "steps": [{
+    "request": {"method": "POST", "url": "https://aip.baidubce.com/oauth/2.0/token", "query": {"grant_type": "client_credentials", "client_id": "${config.client_id}", "client_secret": "${config.client_secret}"}},
+    "save": {"token": "access_token"}, "error": "error_description"
+  }],
+  "request": {
+    "url": "https://aip.baidubce.com/rest/2.0/ocr/v1/accurate_basic", "query": {"access_token": "${token}"},
+    "form": {"language_type": "${from}", "detect_direction": "false", "image": "${image}"}
+  },
+  "response": {"text": "words_result.*.words", "join": "\n", "error": "error_msg"}
+}

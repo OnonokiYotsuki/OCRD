@@ -1,0 +1,10 @@
+{
+  "id": "transmart", "name": {"en": "Tencent TranSmart", "zh": "腾讯交互翻译"}, "glyph": "交", "color": "2B6DE5", "site": "https://transmart.qq.com",
+  "fields": [{"key": "username", "name": {"en": "User name", "zh": "用户名"}, "default": ""}, {"key": "token", "name": "Token", "default": "", "secret": true}],
+  "languages": {"base": "@iso", "zh_tw": "zh-TW", "hi": null, "fa": null, "he": null, "uk": null, "pl": null, "nl": null, "sv": null, "nb_no": null, "nn_no": null, "mn_cy": null},
+  "request": {
+    "url": "https://transmart.qq.com/api/imt",
+    "json": {"header": {"fn": "auto_translation", "?user": "${config.username}", "?token": "${config.token}"}, "type": "plain", "source": {"lang": "${from}", "text_list": ["${text}"]}, "target": {"lang": "${to}"}}
+  },
+  "response": {"text": "auto_translation.*", "join": "\n", "error": "header.ret_msg"}
+}

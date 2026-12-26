@@ -1,0 +1,1 @@
+{"id": "ocr_qrcode", "kind": "recognize", "name": {"en": "QR code (offline)", "zh": "二维码（离线）"}, "glyph": "▦", "color": "374151", "engine": "qrcode"}

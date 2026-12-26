@@ -1,0 +1,18 @@
+[
+  {"name": "DeepSeek", "url": "https://api.deepseek.com/v1", "keys": "https://platform.deepseek.com/api_keys"},
+  {"name": {"en": "SiliconFlow", "zh": "硅基流动"}, "url": "https://api.siliconflow.cn/v1", "keys": "https://cloud.siliconflow.cn/account/ak"},
+  {"name": {"en": "Alibaba Qwen", "zh": "通义千问"}, "url": "https://dashscope.aliyuncs.com/compatible-mode/v1", "keys": "https://bailian.console.aliyun.com"},
+  {"name": {"en": "Zhipu GLM", "zh": "智谱 GLM"}, "url": "https://open.bigmodel.cn/api/paas/v4", "keys": "https://open.bigmodel.cn"},
+  {"name": "Kimi", "url": "https://api.moonshot.cn/v1", "keys": "https://platform.moonshot.cn/console/api-keys"},
+  {"name": {"en": "Volcengine Ark", "zh": "火山方舟"}, "url": "https://ark.cn-beijing.volces.com/api/v3", "keys": "https://console.volcengine.com/ark"},
+  {"name": {"en": "Tencent Hunyuan", "zh": "腾讯混元"}, "url": "https://api.hunyuan.cloud.tencent.com/v1", "keys": "https://console.cloud.tencent.com/hunyuan"},
+  {"name": {"en": "Baidu Qianfan", "zh": "百度千帆"}, "url": "https://qianfan.baidubce.com/v2", "keys": "https://console.bce.baidu.com/qianfan"},
+  {"name": "OpenAI", "url": "https://api.openai.com/v1", "keys": "https://platform.openai.com/api-keys"},
+  {"name": "Gemini", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "keys": "https://aistudio.google.com/apikey"},
+  {"name": "OpenRouter", "url": "https://openrouter.ai/api/v1", "keys": "https://openrouter.ai/keys"},
+  {"name": "xAI", "url": "https://api.x.ai/v1", "keys": "https://console.x.ai"},
+  {"name": "Mistral", "url": "https://api.mistral.ai/v1", "keys": "https://console.mistral.ai/api-keys"},
+  {"name": "Groq", "url": "https://api.groq.com/openai/v1", "keys": "https://console.groq.com/keys"},
+  {"name": {"en": "Ollama (this computer)", "zh": "Ollama（本机）"}, "url": "http://localhost:11434/v1", "keys": ""},
+  {"name": {"en": "LM Studio (this computer)", "zh": "LM Studio（本机）"}, "url": "http://localhost:1234/v1", "keys": ""}
+]

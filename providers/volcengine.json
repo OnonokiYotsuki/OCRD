@@ -1,0 +1,18 @@
+{
+  "id": "volcengine", "kind": "translate", "name": {"en": "Volcengine", "zh": "火山翻译"}, "glyph": "火", "color": "1664FF", "site": "https://www.volcengine.com",
+  "fields": [{"key": "appid", "name": "AccessKey ID"}, {"key": "secret", "name": "AccessKey Secret", "secret": true}],
+  "languages": {"base": "@iso", "auto": "", "zh_tw": "zh-Hant", "nb_no": "nb", "nn_no": "no"},
+  "vars": {"date": "${utc(now(), 'YMDTHNSZ')}", "scope": "${substr(date, 0, 8)}/cn-north-1/translate/request"},
+  "request": {
+    "url": "https://open.volcengineapi.com/?Action=TranslateText&Version=2020-06-01", "json": {"?SourceLanguage": "${from}", "TargetLanguage": "${to}", "TextList": ["${text}"]},
+    "headers": {"Content-Type": "application/json", "X-Content-Sha256": "${hash}", "X-Date": "${date}",
+      "Authorization": "HMAC-SHA256 Credential=${config.appid}/${scope}, SignedHeaders=content-type;host;x-content-sha256;x-date, Signature=${signature}"}
+  },
+  "sign": {
+    "hash": "${hex(sha256(body))}",
+    "canonical": "POST\n/\nAction=TranslateText&Version=2020-06-01\ncontent-type:application/json\nhost:open.volcengineapi.com\nx-content-sha256:${hash}\nx-date:${date}\n\ncontent-type;host;x-content-sha256;x-date\n${hash}",
+    "key": "${hmac_sha256(hmac_sha256(hmac_sha256(hmac_sha256(config.secret, substr(date, 0, 8)), 'cn-north-1'), 'translate'), 'request')}",
+    "signature": "${hex(hmac_sha256(key, 'HMAC-SHA256\n' + date + '\n' + scope + '\n' + hex(sha256(canonical))))}"
+  },
+  "response": {"text": "TranslationList.*.Translation", "join": "\n", "error": ["ResponseMetadata.Error.Message", "message"]}
+}

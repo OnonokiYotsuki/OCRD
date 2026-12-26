@@ -1,0 +1,10 @@
+{"id": "ocr_paddle_medium", "kind": "recognize", "name": {"en": "PaddleOCR, larger model (offline)", "zh": "PaddleOCR 大模型（离线）"}, "glyph": "文", "color": "3B47C4", "site": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx", "engine": "paddle-medium",
+  "note": {"en": "PP-OCRv6 medium: somewhat better with photos and handwriting; text on the screen comes out nearly the same as with the model that comes with ocrd. Takes about four times as long and up to 250 MB of memory while it reads.", "zh": "PP-OCRv6 medium 模型，照片和手写体认得更准一些；屏幕上的文字和自带模型差别很小。耗时约为四倍，识别期间最多占用 250 MB 内存，读完立即释放。"},
+  "download": {"folder": "PP-OCRv6_medium", "sources": [
+    "https://modelscope.cn/models/{from}/resolve/master/{file}",
+    "https://huggingface.co/{from}/resolve/main/{file}",
+    "https://hf-mirror.com/{from}/resolve/main/{file}"
+  ], "files": [
+    {"name": "find.onnx", "from": "PaddlePaddle/PP-OCRv6_medium_det_onnx", "file": "inference.onnx", "size": 62032837, "sha256": "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1"},
+    {"name": "read.onnx", "from": "PaddlePaddle/PP-OCRv6_medium_rec_onnx", "file": "inference.onnx", "size": 76554979, "sha256": "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba"}
+  ]}}

@@ -1,0 +1,12 @@
+{
+  "id": "ocr_program", "kind": "recognize", "name": {"en": "Any OCR program", "zh": "其他 OCR 程序"}, "glyph": ">_", "color": "334155",
+  "needs": {"en": "Runs a program of your choice", "zh": "运行你指定的程序"},
+  "note": {"en": "Starts a program that prints the text it reads. In the options, {image} stands for the path of the picture (PNG) and {from} for the language.", "zh": "启动任意一个会把识别结果打印出来的程序。参数里用 {image} 代表图片（PNG）的路径，{from} 代表语言代码。"},
+  "fields": [
+    {"key": "program", "name": {"en": "Program", "zh": "程序"}, "file": true},
+    {"key": "args", "name": {"en": "Options", "zh": "参数"}, "default": "{image}"}
+  ],
+  "languages": "@iso",
+  "command": {"program": "${config.program}", "args": "${config.args}", "timeout": 120},
+  "response": {"plain": true, "allow_empty": true, "error": ["error", "message"]}
+}

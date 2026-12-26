@@ -1,0 +1,15 @@
+{
+  "id": "ocr_iflytek_latex", "kind": "recognize", "name": {"en": "iFLYTEK formulas", "zh": "讯飞公式识别"}, "glyph": "∑", "color": "1D4ED8", "site": "https://www.xfyun.cn",
+  "fields": [{"key": "appid", "name": "AppID"}, {"key": "apikey", "name": "APIKey", "secret": true}, {"key": "apisecret", "name": "APISecret", "secret": true}],
+  "vars": {"date": "${http_date(now())}"},
+  "request": {
+    "url": "https://rest-api.xfyun.cn/v2/itr",
+    "headers": {"Accept": "application/json,version=1.0", "Date": "${date}", "Digest": "${digest}", "Authorization": "api_key=\"${config.apikey}\", algorithm=\"hmac-sha256\", headers=\"host date request-line digest\", signature=\"${signature}\""},
+    "json": {"common": {"app_id": "${config.appid}"}, "business": {"ent": "teach-photo-print", "aue": "raw"}, "data": {"image": "${image}"}}
+  },
+  "sign": {
+    "digest": "SHA-256=${base64(sha256(body))}",
+    "signature": "${base64(hmac_sha256(config.apisecret, 'host: rest-api.xfyun.cn\ndate: ' + date + '\nPOST /v2/itr HTTP/1.1\ndigest: ' + digest))}"
+  },
+  "response": {"text": "data.region.*.recog.content", "join": "\n", "replace": [" ifly-latex-begin ", "", " ifly-latex-end ", ""], "error": "message"}
+}

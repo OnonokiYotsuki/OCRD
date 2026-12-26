@@ -1,0 +1,17 @@
+[package]
+name = "ocrd-ocr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ocrd-core.workspace = true
+ocrd-win.workspace = true
+ocrd-engine = { path = "../../crates/ocr" }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+[build-dependencies]
+embed-resource = "3"

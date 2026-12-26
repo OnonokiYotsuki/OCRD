@@ -1,0 +1,13 @@
+{
+  "id": "ocr_baidu_img", "kind": "recognize", "name": {"en": "Baidu picture translation", "zh": "百度图片翻译"}, "glyph": "百", "color": "2932E1", "site": "https://fanyi-api.baidu.com",
+  "fields": [{"key": "appid", "name": "AppID"}, {"key": "secret", "name": {"en": "Secret key", "zh": "密钥"}, "secret": true}],
+  "vars": {"salt": "${nonce(16)}"},
+  "request": {
+    "url": "https://fanyi-api.baidu.com/api/trans/sdk/picture",
+    "multipart": {
+      "image": {"filename": "capture.png", "data": "${unbase64(image)}"}, "from": "auto", "to": "zh", "appid": "${config.appid}", "salt": "${salt}", "cuid": "APICUID", "mac": "mac", "version": "3",
+      "sign": "${hex(md5(config.appid + hex(md5(unbase64(image))) + salt + 'APICUIDmac' + config.secret))}"
+    }
+  },
+  "response": {"text": "data.sumSrc", "error": "error_msg"}
+}

@@ -1,0 +1,26 @@
+{
+  "id": "google", "name": {"en": "Google Translate", "zh": "谷歌翻译"}, "glyph": "G", "color": "4285F4", "site": "https://translate.google.com",
+  "note": {"en": "Needs a network that reaches Google; a proxy can be set under Network.", "zh": "需要能访问谷歌的网络，可以在“网络”里设置代理。"},
+  "fields": [{"key": "custom_url", "name": {"en": "Address", "zh": "访问地址"}, "default": "https://translate.google.com", "hint": "https://translate.google.com"}],
+  "languages": {"base": "@iso", "zh_cn": "zh-CN", "zh_tw": "zh-TW", "yue": "yue", "nb_no": "no", "nn_no": "no", "he": "iw"},
+  "variants": [
+    {
+      "if": "${gt(len(part(config.custom_url, '//translate.google.', 1)), 0)}", "retry": true,
+      "request": {
+        "timeout": 7,
+        "url": "${rstrip(trim(config.custom_url), '/')}/_/TranslateWebserverUi/data/batchexecute?rpcids=MkEWBc&hl=en",
+        "form": {"f.req": "[[[\"MkEWBc\",${json('[[' + json(text) + ',' + json(from) + ',' + json(to) + ',true],[null]]')},null,\"generic\"]]]"}
+      },
+      "response": {"json": "0.2", "rows": "1.0.0.5.*", "text": "0", "gap": "2", "row_join": ""}
+    },
+    {
+      "retry": true,
+      "request": {
+        "timeout": 7,
+        "url": "${rstrip(trim(config.custom_url), '/')}/translate_a/single?dt=t&dt=bd&dt=rm",
+        "query": {"client": "gtx", "sl": "${from}", "tl": "${to}", "hl": "${to}", "ie": "UTF-8", "oe": "UTF-8", "q": "${text}"}
+      },
+      "response": {"text": "0.*.0", "dict": {"phonetic": {"": "0.*.3"}, "groups": "1.*", "trait": "0", "terms": "1.*"}}
+    }
+  ]
+}

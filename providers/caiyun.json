@@ -1,0 +1,11 @@
+{
+  "id": "caiyun", "name": {"en": "Caiyun", "zh": "彩云小译"}, "glyph": "彩", "color": "1CB47B", "site": "https://dashboard.caiyunapp.com",
+  "fields": [{"key": "token", "name": "Token", "secret": true}],
+  "languages": {"auto": "auto", "zh_cn": "zh", "zh_tw": "zh", "en": "en", "ja": "ja"},
+  "request": {
+    "url": "https://api.interpreter.caiyunai.com/v1/translator",
+    "headers": {"x-authorization": "token ${trim(config.token)}"},
+    "json": {"source": ["${text}"], "trans_type": "${from}2${to}", "request_id": "demo", "detect": true}
+  },
+  "response": {"text": "target.*", "join": "\n", "error": "message"}
+}

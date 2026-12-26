@@ -1,0 +1,29 @@
+{
+  "id": "microsoft", "name": {"en": "Microsoft Translator", "zh": "微软翻译"}, "glyph": "MS", "color": "0067B8", "site": "https://azure.microsoft.com/products/ai-services/ai-translator",
+  "note": {"en": "Works without a key. Fill one in to use your own Azure quota.", "zh": "不填密钥就能用；填了会改用你自己的 Azure 额度。"},
+  "fields": [
+    {"key": "key", "name": {"en": "Azure key", "zh": "Azure 密钥"}, "secret": true, "optional": true},
+    {"key": "region", "name": {"en": "Region", "zh": "区域"}, "default": "", "hint": "eastasia"}
+  ],
+  "languages": {"base": "@iso", "auto": "", "zh_cn": "zh-Hans", "zh_tw": "zh-Hant", "yue": "yue", "pt_pt": "pt-pt", "nb_no": "nb", "nn_no": null, "mn_cy": "mn-Cyrl", "mn_mo": "mn-Mong"},
+  "variants": [
+    {
+      "if": "${trim(config.key)}",
+      "request": {
+        "url": "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${url(to)}${from ? '&from=' + url(from) : ''}",
+        "headers": {"Ocp-Apim-Subscription-Key": "${trim(config.key)}", "Ocp-Apim-Subscription-Region": "${trim(config.region)}"},
+        "json": [{"Text": "${text}"}]
+      },
+      "response": {"text": "0.translations.0.text", "error": "error.message"}
+    },
+    {
+      "if": "${trim(config.key) ? '' : 'yes'}", "retry": true,
+      "request": {
+        "timeout": 15,
+        "url": "https://edge.microsoft.com/translate/translatetext?from=${url(from)}&to=${url(to)}&isEnterpriseClient=false",
+        "json": ["${text}"]
+      },
+      "response": {"text": "0.translations.0.text", "error": "error.message"}
+    }
+  ]
+}

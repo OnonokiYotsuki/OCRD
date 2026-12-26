@@ -1,0 +1,18 @@
+{
+  "id": "example-glossary",
+  "name": {"zh": "我的术语表", "en": "My glossary"},
+  "glyph": "术",
+  "color": "0F766E",
+  "note": {"zh": "在 glossary.csv 里查原文出现的术语。需要安装 Python。", "en": "Looks up the terms of the text in glossary.csv. Needs Python."},
+  "fields": [
+    {"key": "file", "name": {"zh": "术语表", "en": "Glossary"}, "default": "glossary.csv"}
+  ],
+  "languages": "@iso",
+  "command": {
+    "program": "python",
+    "args": ["-I", "${dir}/main.py", "--file", "${config.file}"],
+    "json": {"text": "${text}", "from": "${from}", "to": "${to}"},
+    "timeout": 10
+  },
+  "response": {"stream": "ndjson", "delta": "delta", "text": "text", "error": "error"}
+}

@@ -1,0 +1,10 @@
+{
+  "id": "yandex", "name": "Yandex", "glyph": "Y", "color": "FC3F1D", "site": "https://translate.yandex.com",
+  "languages": {"base": "@iso", "auto": "", "nb_no": "no", "nn_no": "no", "km": null, "yue": null, "mn_cy": "mn"},
+  "request": {
+    "url": "https://translate.yandex.net/api/v1/tr.json/translate",
+    "query": {"id": "${replace(uuid(), '-', '')}-0-0", "srv": "android"},
+    "form": {"source_lang": "${from}", "target_lang": "${to}", "text": "${text}"}
+  },
+  "response": {"text": "text.*", "join": "", "error": "message"}
+}

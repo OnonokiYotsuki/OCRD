@@ -1,0 +1,11 @@
+{
+  "id": "ocr_paddle_json", "kind": "recognize", "name": "PaddleOCR-json", "glyph": "P", "color": "1D4ED8", "site": "https://github.com/hiroi-sora/PaddleOCR-json",
+  "needs": {"en": "Needs PaddleOCR-json", "zh": "需要 PaddleOCR-json"},
+  "note": {"en": "Starts the program for every picture and ends it afterwards. Unpack it anywhere and choose PaddleOCR-json.exe here.", "zh": "每次识别时启动，读完即退出。把它解压到任意位置，在这里选中 PaddleOCR-json.exe。"},
+  "fields": [
+    {"key": "program", "name": {"en": "Program", "zh": "程序"}, "file": true, "optional": true},
+    {"key": "args", "name": {"en": "Options", "zh": "附加参数"}, "optional": true}
+  ],
+  "command": {"program": "${config.program}", "find": ["PaddleOCR-json.exe", "PaddleOCR_json.exe"], "args": "-image_path={image} ${config.args}", "timeout": 60},
+  "response": {"ok": ["code", "100"], "empty": ["code", "101"], "boxes": {"rows": "data.*", "box": "box", "text": "text"}, "error": "data"}
+}

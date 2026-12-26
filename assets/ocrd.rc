@@ -1,0 +1,16 @@
+#define V(a, b, c) a, b, c, 0
+1 ICON "ocrd.ico"
+1 24 "ocrd.manifest"
+1 VERSIONINFO
+FILEVERSION V(OCRD_MAJOR, OCRD_MINOR, OCRD_PATCH)
+PRODUCTVERSION V(OCRD_MAJOR, OCRD_MINOR, OCRD_PATCH)
+{
+  BLOCK "StringFileInfo" { BLOCK "040904B0" {
+    VALUE "FileDescription", "ocrd"
+    VALUE "ProductName", "ocrd"
+    VALUE "FileVersion", OCRD_VERSION
+    VALUE "ProductVersion", OCRD_VERSION
+    VALUE "LegalCopyright", "GPL-3.0"
+  } }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

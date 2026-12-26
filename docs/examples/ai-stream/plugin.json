@@ -1,0 +1,28 @@
+{
+  "id": "example-ai-polish",
+  "name": {"zh": "AI 润色", "en": "AI polish"},
+  "glyph": "润",
+  "color": "7C3AED",
+  "note": {"zh": "把原文改写得更通顺，不翻译。边生成边显示。", "en": "Rewrites the text instead of translating it, and shows it while it is written."},
+  "fields": [
+    {"key": "url", "name": {"zh": "接口地址", "en": "Address"}, "default": "https://api.deepseek.com/v1"},
+    {"key": "apiKey", "name": {"zh": "密钥", "en": "Key"}, "secret": true, "unless": "${local(config.url)}"},
+    {"key": "model", "name": {"zh": "模型", "en": "Model"}, "default": "deepseek-chat"},
+    {"key": "style", "name": {"zh": "要求", "en": "Style"}, "default": "通顺、简洁，保留原意和语言，只输出改写后的文字。", "multiline": true}
+  ],
+  "languages": "@names",
+  "vars": {"base": "${rstrip(trim(config.url), '/')}"},
+  "request": {
+    "url": "${base}/chat/completions",
+    "headers": {"Authorization": "${config.apiKey ? 'Bearer ' + config.apiKey : ''}"},
+    "json": {
+      "model": "${config.model}",
+      "stream": true,
+      "messages": [
+        {"role": "system", "content": "${config.style}"},
+        {"role": "user", "content": "${text}"}
+      ]
+    }
+  },
+  "response": {"stream": "sse", "delta": "choices.0.delta.content", "text": "choices.0.message.content", "error": "error.message"}
+}

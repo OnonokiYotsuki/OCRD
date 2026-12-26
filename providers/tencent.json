@@ -1,0 +1,17 @@
+{
+  "id": "tencent", "kind": "translate", "name": {"en": "Tencent Cloud", "zh": "腾讯翻译君"}, "glyph": "腾", "color": "0052D9", "site": "https://cloud.tencent.com/product/tmt",
+  "fields": [{"key": "secret_id", "name": "SecretId"}, {"key": "secret_key", "name": "SecretKey", "secret": true}],
+  "languages": {"auto": "auto", "zh_cn": "zh", "zh_tw": "zh-TW", "en": "en", "ja": "ja", "ko": "ko", "fr": "fr", "es": "es", "ru": "ru", "de": "de", "it": "it", "tr": "tr", "pt_pt": "pt", "pt_br": "pt", "vi": "vi", "id": "id", "th": "th", "ms": "ms", "ar": "ar", "hi": "hi"},
+  "vars": {"ts": "${now()}", "date": "${utc(ts, 'Y-M-D')}", "scope": "${date}/tmt/tc3_request"},
+  "request": {
+    "url": "https://tmt.tencentcloudapi.com/", "json": {"SourceText": "${text}", "Source": "${from}", "Target": "${to}", "ProjectId": 0},
+    "headers": {"Content-Type": "application/json", "X-TC-Action": "TextTranslate", "X-TC-Timestamp": "${ts}", "X-TC-Version": "2018-03-21", "X-TC-Region": "ap-beijing",
+      "Authorization": "TC3-HMAC-SHA256 Credential=${config.secret_id}/${scope}, SignedHeaders=content-type;host, Signature=${signature}"}
+  },
+  "sign": {
+    "canonical": "POST\n/\n\ncontent-type:application/json\nhost:tmt.tencentcloudapi.com\n\ncontent-type;host\n${hex(sha256(body))}",
+    "key": "${hmac_sha256(hmac_sha256(hmac_sha256('TC3' + config.secret_key, date), 'tmt'), 'tc3_request')}",
+    "signature": "${hex(hmac_sha256(key, 'TC3-HMAC-SHA256\n' + ts + '\n' + scope + '\n' + hex(sha256(canonical))))}"
+  },
+  "response": {"text": "Response.TargetText", "join": "\n", "error": "Response.Error.Message"}
+}
