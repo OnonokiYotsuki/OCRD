@@ -3,6 +3,7 @@ use serde_json::Value;
 
 pub const REPO: &str = "https://github.com/ZBound/OCRD";
 pub const RELEASES_URL: &str = "https://github.com/ZBound/OCRD/releases";
+pub const LATEST_PAGE: &str = "https://github.com/ZBound/OCRD/releases/latest";
 pub const LATEST_API: &str = "https://api.github.com/repos/ZBound/OCRD/releases/latest";
 /// One day between automatic background checks.
 pub const CHECK_INTERVAL_MS: i64 = 24 * 60 * 60 * 1000;
@@ -49,6 +50,46 @@ pub fn unpack_version(packed: usize) -> Option<String> {
         return None;
     }
     Some(format!("{}.{}.{}", (packed >> 20) & 0x3FF, (packed >> 10) & 0x3FF, packed & 0x3FF))
+}
+
+/// Canonical Windows x64 release archive filename for `version`.
+pub fn asset_name(version: &str) -> String {
+    format!("ocrd-{version}-x64.zip")
+}
+
+/// Extracts a release tag from a GitHub `/releases/latest` redirect `Location` header.
+pub fn tag_from_redirect(location: &str) -> Option<String> {
+    let trimmed = location.trim().split(['?', '#']).next()?;
+    let tag = trimmed.rsplit_once("/releases/tag/")?.1.trim_end_matches('/');
+    if tag.is_empty() || tag.contains('/') || parse_version(tag).is_none() {
+        return None;
+    }
+    Some(tag.to_string())
+}
+
+/// Extracts `tag_name` from GitHub's `/releases/latest` JSON response (`Accept: application/json`).
+pub fn parse_latest_tag(text: &str) -> Option<String> {
+    let v: Value = serde_json::from_str(text).ok()?;
+    let tag = v["tag_name"].as_str()?.trim();
+    if tag.is_empty() || tag.contains('/') || parse_version(tag).is_none() {
+        return None;
+    }
+    Some(tag.to_string())
+}
+
+/// Builds a [`Release`] for a known GitHub release tag without hitting the rate-limited API.
+pub fn release_from_tag(tag: &str, sha256: Option<String>) -> Option<Release> {
+    let (a, b, c) = parse_version(tag)?;
+    let version = format!("{a}.{b}.{c}");
+    let name = asset_name(&version);
+    Some(Release {
+        url: format!("{REPO}/releases/tag/{tag}"),
+        asset: format!("{REPO}/releases/download/{tag}/{name}"),
+        version,
+        size: 0,
+        sha256,
+        notes: String::new(),
+    })
 }
 
 /// Parses the JSON returned by GitHub's `/releases/latest` endpoint.
@@ -149,5 +190,23 @@ mod tests {
         })
         .to_string();
         assert!(parse_release(&json).is_err());
+    }
+
+    #[test]
+    fn parses_redirect_web_json_and_html_checksum() {
+        assert_eq!(tag_from_redirect("https://github.com/ZBound/OCRD/releases/tag/v0.5.1").as_deref(), Some("v0.5.1"));
+        assert_eq!(tag_from_redirect("/ZBound/OCRD/releases/tag/v0.5.1?foo=1").as_deref(), Some("v0.5.1"));
+        assert_eq!(tag_from_redirect("https://github.com/ZBound/OCRD/releases"), None);
+        assert_eq!(parse_latest_tag(r#"{"id":1,"tag_name":"v0.5.1"}"#).as_deref(), Some("v0.5.1"));
+
+        let hash = "420DB3A334576E6D6533A82659E8D424BB693899EA6328660EF86AE1571A703F";
+        let html = format!("<pre><code>{hash}  ocrd-0.5.1-x64.zip</code></pre>");
+        let sha = extract_sha256(&html, &asset_name("0.5.1"));
+        assert_eq!(sha.as_deref(), Some(hash.to_ascii_lowercase().as_str()));
+
+        let r = release_from_tag("v0.5.1", sha).unwrap();
+        assert_eq!(r.version, "0.5.1");
+        assert_eq!(r.url, "https://github.com/ZBound/OCRD/releases/tag/v0.5.1");
+        assert_eq!(r.asset, "https://github.com/ZBound/OCRD/releases/download/v0.5.1/ocrd-0.5.1-x64.zip");
     }
 }

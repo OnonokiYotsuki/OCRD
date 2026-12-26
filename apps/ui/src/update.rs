@@ -5,7 +5,7 @@ use ocrd_core::i18n::t;
 use ocrd_core::plugin::Package;
 use ocrd_core::ports::{HttpEvent, HttpRequest};
 use ocrd_core::text::{now_ms, sha256_of};
-use ocrd_core::update::{self, CHECK_INTERVAL_MS, LATEST_API, Release};
+use ocrd_core::update::{self, CHECK_INTERVAL_MS, LATEST_API, LATEST_PAGE, Release};
 use ocrd_win::http::WinHttp;
 use ocrd_win::work::Stop;
 use ocrd_win::{paths, process, secrets};
@@ -18,21 +18,96 @@ use std::time::{Duration, Instant};
 
 const MAX_PACKAGE: usize = 128 << 20;
 
-/// Asks GitHub for the latest release and returns it if it is newer than this build.
+fn update_http_error(status: u16) -> String {
+    match status {
+        403 | 429 => t("Too many requests at the moment. Try again in a while.").into(),
+        _ => worded(&format!("HTTP {status}")),
+    }
+}
+
+fn user_agent() -> (String, String) {
+    ("User-Agent".into(), format!("ocrd/{}", env!("CARGO_PKG_VERSION")))
+}
+
+/// Checks GitHub's web `/releases/latest` endpoint first (not subject to the 60 req/hr unauthenticated
+/// `api.github.com` IP limit, which shared proxies frequently exhaust), then falls back to the REST API.
 pub fn check(http: &WinHttp, stop: &Stop) -> Result<Option<Release>, String> {
+    if let Some(found) = check_via_web(http, stop) {
+        return Ok(found);
+    }
+    if stop.is_set() {
+        return Err("stopped".into());
+    }
+    check_via_api(http, stop)
+}
+
+fn check_via_web(http: &WinHttp, stop: &Stop) -> Option<Option<Release>> {
+    // 1. HEAD /releases/latest: WinHTTP disables redirects on HEAD, so GitHub's 302 Location gives the tag with 0 body bytes.
+    let head_req = HttpRequest {
+        method: "HEAD".into(),
+        url: LATEST_PAGE.into(),
+        headers: vec![user_agent()],
+        timeout_ms: 15_000,
+        ..Default::default()
+    };
+    let mut tag = http.fetch_with_headers(&head_req, stop).ok().and_then(|(status, headers, _)| {
+        if !(300..400).contains(&status) {
+            return None;
+        }
+        headers.iter().find(|(k, _)| k.eq_ignore_ascii_case("location")).and_then(|(_, v)| update::tag_from_redirect(v))
+    });
+
+    // 2. If a proxy followed the redirect or blocked HEAD, GET /releases/latest with Accept: application/json returns {"tag_name": ...}.
+    if tag.is_none() && !stop.is_set() {
+        let web_req = HttpRequest {
+            method: "GET".into(),
+            url: LATEST_PAGE.into(),
+            headers: vec![("Accept".into(), "application/json".into()), user_agent()],
+            timeout_ms: 15_000,
+            ..Default::default()
+        };
+        tag = http.fetch_all(&web_req, 256 << 10, stop).ok().and_then(|(status, body)| {
+            if !(200..300).contains(&status) {
+                return None;
+            }
+            update::parse_latest_tag(&String::from_utf8_lossy(&body))
+        });
+    }
+
+    let tag = tag?;
+    if !update::is_newer(&tag, env!("CARGO_PKG_VERSION")) {
+        return Some(None);
+    }
+    let mut release = update::release_from_tag(&tag, None)?;
+    // Best-effort SHA-256 extraction from the release tag page (also exempt from API rate limits).
+    if !stop.is_set() {
+        let page_req = HttpRequest {
+            method: "GET".into(),
+            url: release.url.clone(),
+            headers: vec![user_agent()],
+            timeout_ms: 15_000,
+            ..Default::default()
+        };
+        if let Ok((status, body)) = http.fetch_all(&page_req, 2 << 20, stop)
+            && (200..300).contains(&status)
+        {
+            release.sha256 = update::extract_sha256(&String::from_utf8_lossy(&body), &update::asset_name(&release.version));
+        }
+    }
+    Some(Some(release))
+}
+
+fn check_via_api(http: &WinHttp, stop: &Stop) -> Result<Option<Release>, String> {
     let req = HttpRequest {
         method: "GET".into(),
         url: LATEST_API.into(),
-        headers: vec![
-            ("Accept".into(), "application/vnd.github+json".into()),
-            ("User-Agent".into(), format!("ocrd/{}", env!("CARGO_PKG_VERSION"))),
-        ],
+        headers: vec![("Accept".into(), "application/vnd.github+json".into()), user_agent()],
         timeout_ms: 15_000,
         ..Default::default()
     };
     let (status, body) = http.fetch_all(&req, 2 << 20, stop)?;
     if !(200..300).contains(&status) {
-        return Err(worded(&format!("HTTP {status}")));
+        return Err(update_http_error(status));
     }
     let release = update::parse_release(&String::from_utf8_lossy(&body))?;
     Ok(update::is_newer(&release.version, env!("CARGO_PKG_VERSION")).then_some(release))
@@ -90,7 +165,7 @@ fn fetch_and_stage(release: &Release, net: &Net, post: &Post, stop: &Stop) -> Re
     };
     let sent = net.get().fetch(&req, stop, &mut |e| {
         match e {
-            HttpEvent::Head(s) if !(200..300).contains(&s) => bad = Some(worded(&format!("HTTP {s}"))),
+            HttpEvent::Head(s) if !(200..300).contains(&s) => bad = Some(update_http_error(s)),
             HttpEvent::Data(d) => {
                 received += d.len() as u64;
                 if received as usize > MAX_PACKAGE {

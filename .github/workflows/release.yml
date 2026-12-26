@@ -42,7 +42,8 @@ jobs:
           $ver = $tag.TrimStart('v')
           $zip = "dist\ocrd-$ver-x64.zip"
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          $tagNotes = (git tag -l --format='%(contents)' $tag | Out-String).Trim()
+          git fetch origin "refs/tags/${tag}:refs/tags/${tag}" --force
+          $tagNotes = (git for-each-ref --format='%(contents)' "refs/tags/$tag" | Out-String).Trim()
           $lines = @("**ocrd $tag**")
           if ($tagNotes) {
             $lines += @('', $tagNotes)
