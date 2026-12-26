@@ -30,11 +30,12 @@ fn synthesize(text: &str, code: &str) -> windows::core::Result<Option<Vec<u8>>> 
     unsafe {
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
     }
+    let Some(info) = lang::find(code) else { return Ok(None) };
     let synth = SpeechSynthesizer::new()?;
-    let tag = lang::tag(code).to_lowercase();
-    let primary = tag.split('-').next().unwrap_or_default().to_string();
+    let tag = info.tag.to_lowercase();
+    let primary = tag.split('-').next().unwrap_or_default();
     let voices: Vec<_> = SpeechSynthesizer::AllVoices()?.into_iter().map(|v| (v.Language().map(|l| l.to_string_lossy().to_lowercase()).unwrap_or_default(), v)).collect();
-    let Some((_, voice)) = voices.iter().find(|(l, _)| *l == tag).or_else(|| voices.iter().find(|(l, _)| l.starts_with(&primary))) else { return Ok(None) };
+    let Some((_, voice)) = voices.iter().find(|(l, _)| *l == tag).or_else(|| voices.iter().find(|(l, _)| l.split('-').next() == Some(primary))) else { return Ok(None) };
     synth.SetVoice(voice)?;
     let stream = synth.SynthesizeTextToStreamAsync(&HSTRING::from(text))?.join()?;
     let size = stream.Size()? as u32;
