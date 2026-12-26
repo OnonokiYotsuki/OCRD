@@ -25,25 +25,23 @@ pub(super) enum UpdateState {
 /// The app's icon, drawn at any size.
 fn logo(ui: &Ui, x: f32, y: f32, size: f32) {
     // The numbers are those of assets/ocrd.svg, a quarter of them.
-    const TILE: u32 = 0xFF4F63EA;
     let k = size / 256.0;
-    let at = |v: f32, w: f32| (x + v * k, y + w * k);
-    let part = |v: f32, w: f32, wide: f32, high: f32, round: f32, c: u32| ui.c.fill(rect(x + v * k, y + w * k, wide * k, high * k), round * k, c);
-    part(8.0, 8.0, 240.0, 240.0, 54.0, TILE);
-    // The frame: a whole one, its inside, and the gaps in the middle of each side.
-    part(48.0, 48.0, 160.0, 160.0, 28.0, 0xFFFFFFFF);
-    part(68.0, 68.0, 120.0, 120.0, 8.0, TILE);
-    part(90.0, 46.0, 76.0, 164.0, 0.0, TILE);
-    part(46.0, 90.0, 164.0, 76.0, 0.0, TILE);
-    for (near, far) in [(58.0, 90.0), (198.0, 90.0), (58.0, 166.0), (198.0, 166.0)] {
-        ui.c.circle(at(near, far), 10.0 * k, 0xFFFFFFFF);
-        ui.c.circle(at(far, near), 10.0 * k, 0xFFFFFFFF);
+    // Whole pixels, so that the rows neither overlap nor leave a gap while the page scrolls.
+    let whole = |v: f32| (v * ui.c.scale).round() / ui.c.scale;
+    let (x, y) = (whole(x), whole(y));
+    let area = |v: f32, w: f32, wide: f32, high: f32| rect(x + v * k, y + w * k, wide * k, high * k);
+    // The gradient: the same tile again and again, each time only one row of pixels of it.
+    let (row, rows) = (1.0 / ui.c.scale, (size * ui.c.scale).ceil() as usize);
+    for i in 0..rows {
+        let down = i as f32 * row;
+        ui.c.clip(rect(x, y + down, size, row));
+        ui.c.fill(area(8.0, 8.0, 240.0, 240.0), 54.0 * k, mix(0xFF4C8BFF, 0xFF6248E8, (0.175 + down / size) / 1.35));
+        ui.c.unclip();
     }
-    // The text cursor.
-    for y in [95.0, 161.0] {
-        ui.c.line(at(109.0, y), at(147.0, y), 0xFFFFD23F, 18.0 * k);
-    }
-    ui.c.line(at(128.0, 97.0), at(128.0, 159.0), 0xFFFFD23F, 20.0 * k);
+    ui.c.border(area(68.0, 88.0, 120.0, 120.0), 60.0 * k, 0xFFFFFFFF, 24.0 * k);
+    ui.c.fill(area(164.0, 48.0, 24.0, 160.0), 12.0 * k, 0xFFFFFFFF);
+    ui.c.fill(area(101.5, 132.5, 53.0, 12.0), 6.0 * k, 0xFFFFD23F);
+    ui.c.fill(area(101.5, 151.5, 37.0, 12.0), 6.0 * k, 0xFFFFD23F);
 }
 
 fn mb(bytes: u64) -> String {

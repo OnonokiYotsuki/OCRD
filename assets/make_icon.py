@@ -1,4 +1,4 @@
-"""Draws the app icon: the frame of a selected area with a text cursor in the middle.
+"""Draws the app icon: a "d" whose bowl holds two lines of text.
 
     python make_icon.py            writes ocrd.svg, ocrd.ico and ocrd.png next to this file
     python make_icon.py <folder>   writes every size and format into a folder
@@ -8,86 +8,83 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops
 
-BLUE, WHITE, YELLOW = "#4F63EA", "#FFFFFF", "#FFD23F"
+TOP, BOTTOM, WHITE, YELLOW = (76, 139, 255), (98, 72, 232), "#FFFFFF", "#FFD23F"
 
-# Everything is centred. Edge length of the picture: margin and corners of the tile, then the frame (size,
-# thickness, gap in the middle of each side, corners) and the cursor (width, height, thickness of its feet
-# and of its stem). All of it lies on whole pixels, so every small size has numbers of its own.
+# Edge length of the picture: margin and corners of the tile, then the ring (left, top, size, thickness), the
+# top of the stem, and the lines of text (left, top, width, height). The stem is as thick as the ring and
+# ends flush with it. All of it lies on whole pixels, so every small size has numbers of its own.
 SHAPES = {
-    16: (0, 3.5, (12, 2, 4, 1.4), (6, 6, 1, 2)),
-    20: (0, 4.5, (14, 2, 4, 2), (6, 8, 2, 2)),
-    24: (0, 5, (16, 2, 6, 2.6), (6, 8, 2, 2)),
-    32: (1, 7, (22, 3, 8, 3.8), (8, 12, 2, 2)),
-    40: (1, 8.5, (26, 3, 10, 4.5), (10, 14, 3, 4)),
-    48: (2, 10, (30, 4, 10, 5.5), (10, 16, 3, 4)),
-    64: (2, 13.5, (40, 5, 14, 7), (14, 22, 5, 6)),
-    1024: (32, 216, (640, 80, 224, 112), (224, 336, 72, 80)),
+    16: (0, 3.5, (3, 5, 9, 2), 2, [(6, 9, 3, 1)]),
+    20: (0, 4.5, (4, 6, 11, 2), 3, [(7, 10, 5, 1), (7, 12, 3, 1)]),
+    24: (0, 5, (5, 7, 13, 3), 4, [(9, 12, 5, 1), (9, 14, 3, 1)]),
+    32: (1, 7, (8, 10, 16, 3), 6, [(13, 15, 6, 2), (13, 19, 4, 2)]),
+    40: (1, 8.5, (10, 13, 20, 4), 7, [(16, 20, 8, 2), (16, 24, 5, 2)]),
+    48: (2, 10, (12, 15, 24, 5), 9, [(19, 23, 9, 3), (19, 28, 6, 3)]),
+    64: (2, 13.5, (17, 22, 30, 6), 12, [(26, 33, 11, 3), (26, 38, 8, 3)]),
+    1024: (32, 216, (272, 352, 480, 96), 192, [(406, 530, 212, 48), (406, 606, 148, 48)]),
 }
 
 
 def masks(size):
-    """Tile, frame and cursor as transparency."""
+    """Tile, letter and lines as transparency."""
     k = size if size in SHAPES else 1024
-    margin, corner, (w, t, gap, q), (cw, ch, foot, stem) = SHAPES[k]
+    margin, corner, (x, y, w, t), top, lines = SHAPES[k]
     fine = 16 if size <= 64 else 8 if size <= 256 else 4
-    at = (np.arange(size * fine, dtype=np.float32) + 0.5) * k / (size * fine) - k / 2
+    at = (np.arange(size * fine, dtype=np.float32) + 0.5) * k / (size * fine)
 
-    def box(w, h, q=0, x=0, y=0):
-        """Which of the fine points lie in a box with round corners around a point near the middle."""
-        far = lambda a, w: np.maximum(np.abs(at - a) - w / 2 + q, 0)
+    def box(x, y, w, h, q=0):
+        """Which of the fine points lie in a box with round corners."""
+        far = lambda a, w: np.maximum(np.abs(at - a - w / 2) - w / 2 + q, 0)
         return far(x, w)[None, :] ** 2 + far(y, h)[:, None] ** 2 <= max(q, 1e-3) ** 2
 
     def pixels(m):
         share = m.reshape(size, fine, size, fine).mean((1, 3), dtype=np.float32)
         return Image.fromarray((share * 255 + 0.5).astype(np.uint8))
 
-    # The ends are round where there are enough pixels to show it.
-    end = t / 2 if size >= 40 else 0
-    frame = box(w, w, q) & ~box(w - 2 * t, w - 2 * t, max(q - t, 0)) & ~box(gap + 2 * end, k) & ~box(k, gap + 2 * end)
-    cursor = box(stem, ch - foot)
-    for a in (-1, 1):
-        cursor |= box(cw, foot, foot / 2 if end else 0, 0, a * (ch - foot) / 2)
-        for b in (-1, 1) if end else ():
-            for x, y in ((a * (gap / 2 + end), b * (w - t) / 2), (b * (w - t) / 2, a * (gap / 2 + end))):
-                frame |= box(t, t, end, x, y)
-    return [pixels(m) for m in (box(k - 2 * margin, k - 2 * margin, corner), frame, cursor)]
+    # Ends are round where there are enough pixels to show it.
+    end = 0.5 if size >= 40 else 0
+    letter = box(x, y, w, w, w / 2) & ~box(x + t, y + t, w - 2 * t, w - 2 * t, w / 2 - t)
+    letter |= box(x + w - t, top, t, y + w - top, t * (end or 0.25))
+    text = np.logical_or.reduce([box(*b, b[3] * end) for b in lines])
+    return [pixels(m) for m in (box(margin, margin, k - 2 * margin, k - 2 * margin, corner), letter, text)]
 
 
 def draw(size):
-    tile, frame, cursor = masks(size)
-    img = Image.new("RGB", (size, size), BLUE)
-    img.paste(WHITE, mask=frame)
-    img.paste(YELLOW, mask=cursor)
+    tile, letter, text = masks(size)
+    at = (np.arange(size) + 0.5) / size
+    way = ((at[None, :] * 0.35 + at[:, None]) / 1.35)[..., None]
+    img = Image.fromarray((np.array(TOP) * (1 - way) + np.array(BOTTOM) * way + 0.5).astype(np.uint8))
+    img.paste(WHITE, mask=letter)
+    img.paste(YELLOW, mask=text)
     img.putalpha(tile)
     return img
 
 
 def one_colour(size, colour):
     """Only the sign, without the tile."""
-    _, frame, cursor = masks(size)
+    _, letter, text = masks(size)
     img = Image.new("RGBA", (size, size), colour)
-    img.putalpha(ImageChops.lighter(frame, cursor))
+    img.putalpha(ImageChops.lighter(letter, text))
     return img
 
 
-def svg(tile=BLUE, frame=WHITE, cursor=YELLOW):
-    margin, corner, (w, t, gap, q), (cw, ch, foot, stem) = SHAPES[1024]
-    # The lines are drawn along their middle; the round ends reach to the gap.
-    a, b, r = 512 - (w - t) // 2, 512 + (w - t) // 2, q - t // 2
-    c, d = 512 - gap // 2 - t // 2, 512 + gap // 2 + t // 2
-    corners = f"M{a} {c}V{a + r}A{r} {r} 0 0 1 {a + r} {a}H{c}M{d} {a}H{b - r}A{r} {r} 0 0 1 {b} {a + r}V{c}M{b} {d}V{b - r}A{r} {r} 0 0 1 {b - r} {b}H{d}M{c} {b}H{a + r}A{r} {r} 0 0 1 {a} {b - r}V{d}"
-    left, top, bottom = 512 - cw // 2, 512 - ch // 2, 512 + ch // 2 - foot
-    ground = f'  <rect x="{margin}" y="{margin}" width="{1024 - 2 * margin}" height="{1024 - 2 * margin}" rx="{corner}" fill="{tile}"/>\n' if tile else ""
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+def svg(tile=True, letter=WHITE, text=YELLOW):
+    margin, corner, (x, y, w, t), top, lines = SHAPES[1024]
+    wide = 1024 - 2 * margin
+    # The end of the gradient is where the line across it goes through the lower right corner.
+    end = 1024 * 1.35 / (1 + 0.35**2)
+    ground = f"""  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{end * 0.35:.1f}" y2="{end:.1f}"><stop offset="0" stop-color="rgb{TOP}"/><stop offset="1" stop-color="rgb{BOTTOM}"/></linearGradient></defs>
+  <rect x="{margin}" y="{margin}" width="{wide}" height="{wide}" rx="{corner}" fill="url(#g)"/>
+""" if tile else ""
+    rows = "".join(f'\n    <rect x="{a}" y="{b}" width="{c}" height="{d}" rx="{d // 2}"/>' for a, b, c, d in lines)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>ocrd</title>
-{ground}  <path fill="none" stroke="{frame}" stroke-width="{t}" stroke-linecap="round" d="{corners}"/>
-  <g fill="{cursor}">
-    <rect x="{left}" y="{top}" width="{cw}" height="{foot}" rx="{foot // 2}"/>
-    <rect x="{512 - stem // 2}" y="{top + foot // 2}" width="{stem}" height="{ch - foot}"/>
-    <rect x="{left}" y="{bottom}" width="{cw}" height="{foot}" rx="{foot // 2}"/>
+{ground}  <circle cx="{x + w // 2}" cy="{y + w // 2}" r="{(w - t) // 2}" fill="none" stroke="{letter}" stroke-width="{t}"/>
+  <rect x="{x + w - t}" y="{top}" width="{t}" height="{y + w - top}" rx="{t // 2}" fill="{letter}"/>
+  <g fill="{text}">{rows}
   </g>
 </svg>
-'''
+"""
 
 
 ICO = [16, 20, 24, 32, 40, 48, 64, 128, 256]
@@ -103,7 +100,7 @@ def everything(to):
         draw(s).save(to / "png" / f"ocrd-{s}.png", optimize=True)
     (to / "one-colour").mkdir(exist_ok=True)
     for name, colour in (("white", WHITE), ("black", "#000000")):
-        (to / "one-colour" / f"ocrd-{name}.svg").write_text(svg(None, colour, colour), "utf-8", newline="\n")
+        (to / "one-colour" / f"ocrd-{name}.svg").write_text(svg(False, colour, colour), "utf-8", newline="\n")
         for s in (16, 32, 256):
             one_colour(s, colour).save(to / "one-colour" / f"ocrd-{name}-{s}.png", optimize=True)
     (to / "ocrd.svg").write_text(svg(), "utf-8", newline="\n")

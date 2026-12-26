@@ -318,11 +318,6 @@ impl Canvas {
         let (a, b, w) = ((a.0 * s, a.1 * s), (b.0 * s, b.1 * s), (width * s).max(1.0));
         self.push(line_area(a, b, w), What::Line(a, b, w, self.paint(c)));
     }
-    pub fn circle(&self, center: (f32, f32), r: f32, c: Color) {
-        let s = self.scale;
-        let e = Edges { x0: (center.0 - r) * s, y0: (center.1 - r) * s, x1: (center.0 + r) * s, y1: (center.1 + r) * s };
-        self.push(e.area(), What::Fill(e, r * s, self.paint(c)));
-    }
     pub fn text(&self, t: &Rc<Text>, x: f32, y: f32, c: Color) {
         // Whole pixels keep small text crisp.
         let (s, turn) = (self.scale, self.turn.get());

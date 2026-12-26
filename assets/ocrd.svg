@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>ocrd</title>
-  <rect x="32" y="32" width="960" height="960" rx="216" fill="#4F63EA"/>
-  <path fill="none" stroke="#FFFFFF" stroke-width="80" stroke-linecap="round" d="M232 360V304A72 72 0 0 1 304 232H360M664 232H720A72 72 0 0 1 792 304V360M792 664V720A72 72 0 0 1 720 792H664M360 792H304A72 72 0 0 1 232 720V664"/>
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="431.0" y2="1231.5"><stop offset="0" stop-color="rgb(76, 139, 255)"/><stop offset="1" stop-color="rgb(98, 72, 232)"/></linearGradient></defs>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#g)"/>
+  <circle cx="512" cy="592" r="192" fill="none" stroke="#FFFFFF" stroke-width="96"/>
+  <rect x="656" y="192" width="96" height="640" rx="48" fill="#FFFFFF"/>
   <g fill="#FFD23F">
-    <rect x="400" y="344" width="224" height="72" rx="36"/>
-    <rect x="472" y="380" width="80" height="264"/>
-    <rect x="400" y="608" width="224" height="72" rx="36"/>
+    <rect x="406" y="530" width="212" height="48" rx="24"/>
+    <rect x="406" y="606" width="148" height="48" rx="24"/>
   </g>
 </svg>
