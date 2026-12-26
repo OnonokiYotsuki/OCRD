@@ -1,4 +1,4 @@
-//! Exercises everything the original Pot offers its plugins, against a fake network.
+//! Exercises the `.potext` plugin runtime API against a fake network.
 use ocrd_core::{plugin::Plugin, ports::HttpRequest, provider::Job};
 use ocrd_script::{Host, Output, Reply, run};
 use std::cell::RefCell;
@@ -140,7 +140,7 @@ fn a_plugin_stays_in_its_folder() {
     let config = [("dictionary".to_string(), format!("{there}/secret.txt"))].into();
     let r = w.run("translate", "async function translate(text, from, to, { config, utils }) { return await utils.readTextFile(config.dictionary) }", Job { config, ..Job::default() }, "");
     assert_eq!(r, Ok("geheim".into()));
-    // The spelling with the folders of the original Pot.
+    // Legacy relative plugin path layout.
     assert_eq!(w.eval("const d = await utils.Database.load('sqlite:plugins/translate/plugin.test/d.db'); await d.execute('CREATE TABLE t(a)'); return String((await d.select('SELECT * FROM t')).length)"), "0");
     assert!(w.dir.join("d.db").exists());
     std::fs::remove_dir_all(outside).unwrap();

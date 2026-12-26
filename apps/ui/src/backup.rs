@@ -120,8 +120,7 @@ pub struct Dav {
     login: String,
 }
 
-/// Where backups are on the server and how their names begin. Until version 0.3 the program was
-/// called Pot Native; its backups can still be brought back.
+/// Where backups are on the server and how their names begin (also accepts the legacy prefix).
 const NOW: &str = "ocrd";
 const FORMERLY: &str = "pot-native";
 /// The time in the name of one of our backups.

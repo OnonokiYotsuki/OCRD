@@ -256,7 +256,7 @@ impl History {
         let s = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_string();
         Ok(rows.iter().map(|v| Record { id: v["id"].as_i64().unwrap_or(0), at: v["at"].as_i64().unwrap_or(0), from: s(v, "source"), to: s(v, "target"), service: s(v, "service"), text: s(v, "text"), result: s(v, "result") }).collect())
     }
-    /// Copies the history of the original Pot 3.x and returns how many entries were new.
+    /// Imports history entries from a Pot 3.x database and returns how many entries were new.
     pub fn import_pot3(&self, path: &Path) -> Result<usize, String> {
         self.merge(path, "SELECT text, source, target, service, result, timestamp AS at FROM history ORDER BY id")
     }

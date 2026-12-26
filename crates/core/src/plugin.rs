@@ -127,7 +127,7 @@ impl Plugin {
         let get = |k: &str| info[k].as_str().unwrap_or_default().to_string();
         let (id, kind) = (get("id"), get("plugin_type"));
         if !id.starts_with("plugin") || id.contains(['/', '\\', ':']) || !["translate", "recognize", "collection", "tts"].contains(&kind.as_str()) {
-            return Err("not a Pot plugin".into());
+            return Err("not a valid plugin".into());
         }
         Ok(Plugin { id, kind, info, script, dir })
     }

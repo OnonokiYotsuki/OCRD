@@ -99,8 +99,7 @@ fn close(classes: [String; 4]) -> bool {
     })
 }
 
-/// Takes the place of Pot Native, as this program was called until version 0.3: ends it, if it runs,
-/// and takes over its settings and its entry among the startup programs.
+/// Stops any running legacy instance before migrating its settings folder.
 pub fn succeed() {
     let home = paths::instance_of(&paths::former_home());
     let classes = ["Daemon", "Settings", "Popup", "Ready"].map(|w| format!("Pot{w}-{home}"));

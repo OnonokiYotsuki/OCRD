@@ -1,4 +1,4 @@
-//! Request signatures compared with the ones the original Pot code produces for the same input.
+//! Request signature golden vectors for built-in cloud service providers.
 use ocrd_core::{provider::{Job, Output, Run}, registry::Registry, text};
 
 const TEXT: &str = "Hello, world! It's a (test)*\n测试";

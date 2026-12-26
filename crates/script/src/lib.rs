@@ -1,4 +1,4 @@
-//! Runs plugins written for the original Pot. Every run gets a fresh QuickJS engine that is gone
+//! Runs `.potext` JavaScript plugins. Every run gets a fresh QuickJS engine that is gone
 //! when the result is there, so installed plugins cost nothing while they are not used.
 mod files;
 

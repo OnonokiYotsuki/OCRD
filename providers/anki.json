@@ -1,13 +1,13 @@
 {
   "id": "anki", "kind": "collect", "name": "Anki", "glyph": "★", "color": "2B7BB9", "site": "https://ankiweb.net/shared/info/2055492159",
-  "fields": [{"key": "port", "name": {"en": "AnkiConnect port", "zh": "AnkiConnect 端口"}, "default": "8765"}, {"key": "deck", "name": {"en": "Deck", "zh": "牌组"}, "default": "Pot"}],
+  "fields": [{"key": "port", "name": {"en": "AnkiConnect port", "zh": "AnkiConnect 端口"}, "default": "8765"}, {"key": "deck", "name": {"en": "Deck", "zh": "牌组"}, "default": "ocrd"}],
   "steps": [
     {"request": {"url": "http://127.0.0.1:${config.port}", "json": {"action": "createDeck", "version": 6, "params": {"deck": "${config.deck}"}}}, "optional": true},
-    {"request": {"url": "http://127.0.0.1:${config.port}", "json": {"action": "createModel", "version": 6, "params": {"modelName": "Pot Card", "inOrderFields": ["Front", "Back"], "isCloze": false, "cardTemplates": [{"Name": "Pot Card", "Front": "{{Front}}", "Back": "{{FrontSide}}<hr id=answer>{{Back}}"}]}}}, "optional": true}
+    {"request": {"url": "http://127.0.0.1:${config.port}", "json": {"action": "createModel", "version": 6, "params": {"modelName": "ocrd Card", "inOrderFields": ["Front", "Back"], "isCloze": false, "cardTemplates": [{"Name": "ocrd Card", "Front": "{{Front}}", "Back": "{{FrontSide}}<hr id=answer>{{Back}}"}]}}}, "optional": true}
   ],
   "request": {
     "url": "http://127.0.0.1:${config.port}",
-    "json": {"action": "addNote", "version": 6, "params": {"note": {"deckName": "${config.deck}", "modelName": "Pot Card", "fields": {"Front": "${html(text)}", "Back": "${html(result)}"}}}}
+    "json": {"action": "addNote", "version": 6, "params": {"note": {"deckName": "${config.deck}", "modelName": "ocrd Card", "fields": {"Front": "${html(text)}", "Back": "${html(result)}"}}}}
   },
   "response": {"text": "result", "error": "error"}
 }

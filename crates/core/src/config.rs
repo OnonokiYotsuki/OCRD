@@ -13,7 +13,7 @@ pub struct Config {
     pub language: String,
     /// "system", "light" or "dark".
     pub theme: String,
-    /// "pot" for the colours of the icon (the name stays, or old settings would lose it), "system" for the accent colour of Windows.
+    /// "pot" (legacy value for the app accent colour) or "system" for the Windows accent colour.
     pub accent: String,
     /// Moving switches, unfolding cards and so on; the setting of Windows is respected too.
     pub motion: bool,
@@ -231,8 +231,8 @@ impl Config {
         std::iter::once(provider.to_string()).chain((2..).map(|n| format!("{provider}-{n}"))).find(|id| list.iter().all(|s| s.id != *id)).unwrap_or_default()
     }
 
-    /// Converts the original Pot 3.x `config.json`. Returns the config and how many services came
-    /// across; `known` tells which providers exist here and `is_secret`+`seal` protect API keys.
+    /// Imports a Pot 3.x `config.json`. Returns how many services came across;
+    /// `known` tells which providers exist here and `seal` protects API keys.
     pub fn import_pot3(&mut self, old: &Value, known: &dyn Fn(&str) -> bool, seal: &dyn Fn(&str, &str, &str) -> String) -> usize {
         let text = |k: &str| old[k].as_str().filter(|s| !s.is_empty()).map(str::to_string);
         let set = |slot: &mut String, k: &str| if let Some(v) = text(k) { *slot = v };

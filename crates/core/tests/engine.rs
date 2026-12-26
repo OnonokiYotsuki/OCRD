@@ -250,7 +250,7 @@ fn multi_step_services() {
     let cfg = [("token", "t")];
     let (mut r, o) = run("eudic", job("word", &cfg));
     send(o);
-    let req = send(feed(&mut r, 200, r#"{"data":[{"id":"1","name":"x"},{"id":"7","name":"pot"}]}"#));
+    let req = send(feed(&mut r, 200, r#"{"data":[{"id":"1","name":"x"},{"id":"7","name":"ocrd"}]}"#));
     assert!(req.url.ends_with("/words") && String::from_utf8_lossy(&req.body).contains(r#""id":"7""#));
     let (mut r, o) = run("eudic", job("word", &cfg));
     send(o);

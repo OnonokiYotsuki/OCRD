@@ -74,7 +74,7 @@ fn contrast() -> Option<Theme> {
 }
 
 impl Theme {
-    /// `accent` is "pot" (its name in every settings file so far) for the colours of the icon or "system" for those chosen in Windows.
+    /// `accent` is "pot" (legacy value for the app accent colour) or "system" for the Windows accent colour.
     pub fn load(choice: &str, accent: &str) -> Theme {
         if let Some(c) = contrast() {
             return c;

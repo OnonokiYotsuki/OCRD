@@ -126,22 +126,17 @@ impl Settings {
             let x = r.x + 104.0;
             ui.label(NAME, x, r.y + 20.0, 300.0, Font::new(20.0).bold(), ui.t.text);
             ui.label(&format!("{} {}", t("Version"), env!("CARGO_PKG_VERSION")), x, r.y + 49.0, 300.0, SMALL, ui.t.soft);
-            ui.label(t("A native remake of Pot by pot-app, under the same GPL-3.0 licence"), x, r.y + 70.0, r.right() - x - 16.0, SMALL, ui.t.soft);
-            let orig = t("Original project");
-            let orig_w = ui.button_width(orig);
-            if ui.link(id(341, 0), rect(r.right() - orig_w - 12.0, r.y + 18.0, orig_w, 32.0), orig) {
-                open_link("https://github.com/pot-app/pot-desktop");
-            }
+            ui.label(t("Native Windows translation and offline OCR · GPL-3.0"), x, r.y + 70.0, r.right() - x - 16.0, SMALL, ui.t.soft);
             let repo = t("Repository");
             let repo_w = ui.button_width(repo);
-            if ui.link(id(341, 4), rect(r.right() - orig_w - repo_w - 20.0, r.y + 18.0, repo_w, 32.0), repo) {
+            if ui.link(id(341, 4), rect(r.right() - repo_w - 12.0, r.y + 18.0, repo_w, 32.0), repo) {
                 open_link(REPO);
             }
         }
         self.updates(ui, f);
         f.group(ui, t("Data"));
         self.switch(ui, f, 5, t("Keep a history"), t("Stored only on this computer"), |c| &mut c.history);
-        if self.action(ui, f, id(341, 1), t("Move from the original Pot"), t("Takes over its services, keys, shortcuts and history"), t("Import")) {
+        if self.action(ui, f, id(341, 1), t("Import from Pot"), t("Imports services, keys, shortcuts and history from Pot"), t("Import")) {
             let old = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("com.pot-app.desktop").join("config.json");
             if old.exists() { self.import(&old) } else { self.browse(ui, "config.json", "config.json", |p| Msg::File(p.into())) }
         }

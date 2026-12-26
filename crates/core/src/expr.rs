@@ -241,7 +241,7 @@ impl Parser<'_> {
                     .collect::<String>()
                     .into_bytes()
             }
-            // Fills the prompt placeholders the original Pot has always used.
+            // Fills prompt placeholders ($detect, $from, $to, $text).
             "fill" => {
                 let v = |k: &str| self.scope.get(k).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
                 s(0).replace("$detect", &v("detected")).replace("$from", &v("from")).replace("$to", &v("to")).replace("$text", &v("text")).into_bytes()

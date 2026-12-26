@@ -1,6 +1,6 @@
 # 第三方组件
 
-本程序参照 [pot-app/pot-desktop](https://github.com/pot-app/pot-desktop)（GPL-3.0）的功能与服务接口重新实现，并按相同许可证发布。
+本程序遵循 GPL-3.0 协议开源，兼容 [pot-app/pot-desktop](https://github.com/pot-app/pot-desktop) 的 `.potext` 插件规范与配置导入格式。
 
 | 组件 | 用途 | 许可证 |
 | --- | --- | --- |

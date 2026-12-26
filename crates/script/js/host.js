@@ -1,4 +1,4 @@
-// What the original Pot hands to its plugins, rebuilt on one native function:
+// Plugin runtime host built on one native function:
 // __host(name, json) -> json. Runs inside QuickJS, which has no browser objects of its own.
 (() => {
     const host = __host;
@@ -143,7 +143,7 @@
     function pack(body, headers) {
         const has = Object.keys(headers).find(k => k.toLowerCase() === 'content-type');
         const type = t => { if (!has) headers['Content-Type'] = t; };
-        const parts = list => { if (has) delete headers[has]; const b = 'pot' + crypto.randomUUID().replace(/-/g, ''); headers['Content-Type'] = 'multipart/form-data; boundary=' + b; return multipart(list, b); };
+        const parts = list => { if (has) delete headers[has]; const b = 'ocrd' + crypto.randomUUID().replace(/-/g, ''); headers['Content-Type'] = 'multipart/form-data; boundary=' + b; return multipart(list, b); };
         if (body === undefined || body === null) return null;
         if (typeof body === 'object' && typeof body.type === 'string' && 'payload' in body) {
             const p = body.payload;

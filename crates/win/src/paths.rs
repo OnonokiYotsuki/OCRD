@@ -17,16 +17,16 @@ fn chosen() -> Option<PathBuf> {
     std::env::var_os("OCRD_HOME").filter(|h| !h.is_empty()).map(PathBuf::from).or_else(|| exe_dir().map(|d| d.join("portable")).filter(|p| p.is_dir()))
 }
 
-/// The program was called Pot Native until version 0.3.
+/// Legacy data folder name kept for automatic migration.
 const FORMERLY: &str = "pot-native";
 fn roaming(name: &str) -> PathBuf {
     PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(name)
 }
-/// Where Pot Native keeps its settings, if it is here.
+/// Legacy data folder location, if present.
 pub fn former_home() -> PathBuf {
     chosen().unwrap_or_else(|| roaming(FORMERLY))
 }
-/// Gives the folder of Pot Native its new name, once nothing uses it any more. If that fails, it goes
+/// Renames the legacy data folder to the current app name once nothing uses it. If that fails, it goes
 /// on being used under the old one. A folder that has the new name already is never touched.
 pub fn move_in() {
     if chosen().is_none() && home() == roaming(FORMERLY) {
@@ -105,7 +105,7 @@ fn save_config(c: &Config) -> Result<()> {
     patiently(|| std::fs::rename(&tmp, dir.join("config.json")).map_err(|e| Error::new(if e.kind() == ErrorKind::NotFound { ErrorKind::Other } else { e.kind() }, e)))
 }
 
-/// The plugin in a folder: `plugin.json`, or `info.json` and `main.js` of the original Pot.
+/// The plugin in a folder: `plugin.json`, or a `.potext` bundle (`info.json` and `main.js`).
 pub fn read_plugin(dir: &Path) -> std::result::Result<Provider, String> {
     let read = |f: &str| std::fs::read_to_string(dir.join(f)).map_err(|e| format!("{f}: {e}"));
     let place = dir.to_string_lossy();

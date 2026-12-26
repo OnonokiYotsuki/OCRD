@@ -1,4 +1,4 @@
-//! The program was called Pot Native. Whoever used it finds everything again under the new name.
+//! Verifies automatic migration from the legacy data directory name.
 use ocrd_win::paths::{former_home, home, instance, instance_of, load_config, move_in, update_config};
 use std::fs;
 

@@ -28,7 +28,7 @@
 
 ## 使用
 
-从 [Releases](https://github.com/ZBound/OCRD/releases) 下载并解压，运行 `ocrd.exe` 即可使用。可在 `设置 → 关于` 中检查并在软件内更新（支持切换手动/自动检查），也支持一键迁移原版 Pot 的配置与历史。
+从 [Releases](https://github.com/ZBound/OCRD/releases) 下载并解压，运行 `ocrd.exe` 即可使用。可在 `设置 → 关于` 中检查并在软件内更新（支持切换手动/自动检查），也支持一键导入 Pot 的配置与历史。
 
 | 操作 | 默认快捷键 |
 | --- | :---: |
@@ -72,6 +72,6 @@ powershell -ExecutionPolicy Bypass -File tools\package.ps1
 
 ## 致谢与许可证
 
-灵感源自 [pot-app/pot-desktop](https://github.com/pot-app/pot-desktop)，保持对其插件生态、本地接口与配置迁移的兼容。
+兼容 `.potext` 插件规范与 Pot 配置导入，感谢 [pot-app/pot-desktop](https://github.com/pot-app/pot-desktop) 社区的生态贡献。
 
 本项目基于 **[GPL-3.0](LICENSE)** 协议开源，第三方组件与许可证说明见 **[THIRD-PARTY.md](THIRD-PARTY.md)**。

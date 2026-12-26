@@ -42,13 +42,12 @@ jobs:
           $ver = $tag.TrimStart('v')
           $zip = "dist\ocrd-$ver-x64.zip"
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          $lines = @(
-            "**ocrd $tag**",
-            '',
-            '### 更新内容',
-            '- 在 设置 -> 关于 中关联 GitHub 项目仓库链接',
-            '- 新增更新检查选项（仅手动 / 自动检查）与新版本通知',
-            '- 新增软件内原地更新（支持下载进度、取消、SHA-256 校验、打开发布页或跳过版本）',
+          $tagNotes = (git tag -l --format='%(contents)' $tag | Out-String).Trim()
+          $lines = @("**ocrd $tag**")
+          if ($tagNotes) {
+            $lines += @('', $tagNotes)
+          }
+          $lines += @(
             '',
             '### 校验和（SHA-256）',
             '```text',
